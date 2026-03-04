@@ -1,0 +1,86 @@
+package com.dome.todo.controller;
+
+import com.dome.todo.dto.ReorderRequest;
+import com.dome.todo.dto.TaskRequest;
+import com.dome.todo.dto.TaskResponse;
+import com.dome.todo.service.TaskService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/tasks")
+@RequiredArgsConstructor
+@Tag(name = "Tasks", description = "Task management endpoints")
+public class TaskController {
+
+    private final TaskService taskService;
+
+    @GetMapping
+    @Operation(summary = "Get all tasks")
+    public ResponseEntity<List<TaskResponse>> getAllTasks() {
+        return ResponseEntity.ok(taskService.getAllTasks());
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get task by ID")
+    public ResponseEntity<TaskResponse> getTaskById(@PathVariable Long id) {
+        return ResponseEntity.ok(taskService.getTaskById(id));
+    }
+
+    @PostMapping
+    @Operation(summary = "Create a new task")
+    public ResponseEntity<TaskResponse> createTask(@Valid @RequestBody TaskRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(taskService.createTask(request));
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Update a task")
+    public ResponseEntity<TaskResponse> updateTask(@PathVariable Long id,
+                                                   @Valid @RequestBody TaskRequest request) {
+        return ResponseEntity.ok(taskService.updateTask(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a task")
+    public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
+        taskService.deleteTask(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/toggle")
+    @Operation(summary = "Toggle task completion status")
+    public ResponseEntity<TaskResponse> toggleTask(@PathVariable Long id) {
+        return ResponseEntity.ok(taskService.toggleTaskCompletion(id));
+    }
+
+    @PutMapping("/reorder")
+    @Operation(summary = "Reorder a task (change position, project, or section)")
+    public ResponseEntity<TaskResponse> reorderTask(@Valid @RequestBody ReorderRequest request) {
+        return ResponseEntity.ok(taskService.reorderTask(request));
+    }
+
+    @GetMapping("/filter/project/{projectId}")
+    @Operation(summary = "Get tasks filtered by project")
+    public ResponseEntity<List<TaskResponse>> getTasksByProject(@PathVariable Long projectId) {
+        return ResponseEntity.ok(taskService.getTasksByProject(projectId));
+    }
+
+    @GetMapping("/filter/section/{sectionId}")
+    @Operation(summary = "Get tasks filtered by section")
+    public ResponseEntity<List<TaskResponse>> getTasksBySection(@PathVariable Long sectionId) {
+        return ResponseEntity.ok(taskService.getTasksBySection(sectionId));
+    }
+
+    @GetMapping("/filter/label/{labelId}")
+    @Operation(summary = "Get tasks filtered by label")
+    public ResponseEntity<List<TaskResponse>> getTasksByLabel(@PathVariable Long labelId) {
+        return ResponseEntity.ok(taskService.getTasksByLabel(labelId));
+    }
+}
