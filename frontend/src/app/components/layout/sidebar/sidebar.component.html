@@ -1,0 +1,95 @@
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 11l3 3L22 4"></path>
+        <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
+      </svg>
+      <span class="logo-text">Dome</span>
+    </div>
+  </div>
+
+  <div class="sidebar-content">
+    <ul class="nav-list">
+      <li>
+        <a routerLink="/inbox" routerLinkActive="active" class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+            <path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"></path>
+          </svg>
+          <span>Inbox</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-section">
+      <div class="nav-section-header" (click)="toggleProjects()">
+        <svg class="chevron" [class.collapsed]="!projectsExpanded()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+        <span class="nav-section-title">Projects</span>
+        <button class="add-btn" (click)="onAddProject($event)" title="Add project">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+      @if (projectsExpanded()) {
+        <ul class="nav-list sub-list">
+          @for (project of projects(); track project.id) {
+            <li>
+              <a [routerLink]="['/project', project.id]" routerLinkActive="active" class="nav-item">
+                <span class="project-dot" [style.background-color]="project.color"></span>
+                <span>{{ project.name }}</span>
+              </a>
+            </li>
+          }
+          @if (projects().length === 0) {
+            <li class="empty-hint">No projects yet</li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-header" (click)="toggleLabels()">
+        <svg class="chevron" [class.collapsed]="!labelsExpanded()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+        <span class="nav-section-title">Labels</span>
+        <button class="add-btn" (click)="onAddLabel($event)" title="Add label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+      @if (labelsExpanded()) {
+        <ul class="nav-list sub-list">
+          @for (label of labels(); track label.id) {
+            <li>
+              <div class="nav-item label-item">
+                <span class="label-dot" [style.background-color]="label.color"></span>
+                <span>{{ label.name }}</span>
+              </div>
+            </li>
+          }
+          @if (labels().length === 0) {
+            <li class="empty-hint">No labels yet</li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <a routerLink="/settings" routerLinkActive="active" class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"></path>
+      </svg>
+      <span>Settings</span>
+    </a>
+  </div>
+</nav>

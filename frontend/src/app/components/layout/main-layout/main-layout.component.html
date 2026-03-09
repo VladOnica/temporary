@@ -1,0 +1,23 @@
+<div class="app-layout">
+  <app-sidebar
+    (addProjectClicked)="onAddProject()"
+    (addLabelClicked)="onAddLabel()"
+  ></app-sidebar>
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+@if (showProjectForm()) {
+  <app-project-form
+    (saved)="onProjectCreated()"
+    (cancelled)="showProjectForm.set(false)"
+  ></app-project-form>
+}
+
+@if (showLabelForm()) {
+  <app-label-form
+    (saved)="onLabelCreated()"
+    (cancelled)="showLabelForm.set(false)"
+  ></app-label-form>
+}
