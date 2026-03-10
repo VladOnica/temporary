@@ -1,0 +1,133 @@
+<div class="modal-overlay" (click)="onOverlayClick($event)">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>{{ isEditing ? 'Edit Task' : 'New Task' }}</h2>
+      <button class="close-btn" (click)="onCancel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="modal-body">
+      <div class="form-group">
+        <input
+          type="text"
+          class="form-input title-input"
+          placeholder="Task name"
+          [(ngModel)]="title"
+          name="title"
+          autofocus
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <textarea
+          class="form-input description-input"
+          placeholder="Description"
+          [(ngModel)]="description"
+          name="description"
+          rows="3"
+        ></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Project</label>
+          <select
+            class="form-select"
+            [(ngModel)]="projectId"
+            name="projectId"
+            (ngModelChange)="onProjectChange()"
+          >
+            <option [ngValue]="null">Inbox</option>
+            @for (project of projects(); track project.id) {
+              <option [ngValue]="project.id">{{ project.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Section</label>
+          <select
+            class="form-select"
+            [(ngModel)]="sectionId"
+            name="sectionId"
+          >
+            <option [ngValue]="null">No section</option>
+            @for (section of sections(); track section.id) {
+              <option [ngValue]="section.id">{{ section.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-select" [(ngModel)]="priority" name="priority">
+            <option [ngValue]="1">Urgent</option>
+            <option [ngValue]="2">High</option>
+            <option [ngValue]="3">Medium</option>
+            <option [ngValue]="4">None</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Due date</label>
+          <input
+            type="date"
+            class="form-input"
+            [(ngModel)]="dueDate"
+            name="dueDate"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Labels</label>
+        <div class="label-selector">
+          <div
+            class="label-trigger form-select"
+            (click)="showLabelDropdown.set(!showLabelDropdown())"
+          >
+            {{ getSelectedLabelNames() || 'Select labels...' }}
+          </div>
+          @if (showLabelDropdown()) {
+            <div class="label-dropdown">
+              @for (label of allLabels(); track label.id) {
+                <label class="label-option">
+                  <input
+                    type="checkbox"
+                    [checked]="isLabelSelected(label.id)"
+                    (change)="toggleLabel(label.id)"
+                  />
+                  <span class="label-dot" [style.background-color]="label.color"></span>
+                  <span>{{ label.name }}</span>
+                </label>
+              }
+              @if (allLabels().length === 0) {
+                <div class="label-empty">No labels available</div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="onCancel()">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="!title.trim() || isSubmitting()"
+        >
+          {{ isEditing ? 'Save' : 'Add Task' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

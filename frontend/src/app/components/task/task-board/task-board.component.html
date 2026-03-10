@@ -1,0 +1,70 @@
+<div class="board">
+  <!-- Unsectioned column -->
+  <div class="board-column">
+    <div class="column-header">
+      <h3>No Section</h3>
+      <span class="column-count">{{ unsectionedTasks.length }}</span>
+    </div>
+    <div class="column-body">
+      @for (task of unsectionedTasks; track task.id) {
+        <div class="board-card">
+          <app-task-item
+            [task]="task"
+            [allLabels]="labels()"
+            (updated)="onTaskUpdated($event)"
+            (deleted)="onTaskDeleted($event)"
+            (editRequested)="onEditTask($event)"
+          />
+        </div>
+      }
+      <button class="add-task-btn" (click)="onAddTaskToSection(null)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Add task</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Section columns -->
+  @for (section of sections(); track section.id) {
+    <div class="board-column">
+      <div class="column-header">
+        <h3>{{ section.name }}</h3>
+        <span class="column-count">{{ getTasksForSection(section.id).length }}</span>
+      </div>
+      <div class="column-body">
+        @for (task of getTasksForSection(section.id); track task.id) {
+          <div class="board-card">
+            <app-task-item
+              [task]="task"
+              [allLabels]="labels()"
+              (updated)="onTaskUpdated($event)"
+              (deleted)="onTaskDeleted($event)"
+              (editRequested)="onEditTask($event)"
+            />
+          </div>
+        }
+        <button class="add-task-btn" (click)="onAddTaskToSection(section.id)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add task</span>
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Add column button -->
+  <div class="board-column add-column" (click)="onAddSection()">
+    <div class="add-column-content">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>Add section</span>
+    </div>
+  </div>
+</div>

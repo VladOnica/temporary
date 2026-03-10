@@ -1,0 +1,62 @@
+<div class="task-list">
+  <!-- Unsectioned tasks -->
+  <div class="task-group">
+    @for (task of unsectionedTasks; track task.id) {
+      <app-task-item
+        [task]="task"
+        [allLabels]="labels()"
+        (updated)="onTaskUpdated($event)"
+        (deleted)="onTaskDeleted($event)"
+        (editRequested)="onEditTask($event)"
+      />
+    }
+    <button class="add-task-btn" (click)="onAddTaskToSection(null)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>Add task</span>
+    </button>
+  </div>
+
+  <!-- Sectioned tasks -->
+  @for (section of sections(); track section.id) {
+    <div class="section-group">
+      <div class="section-header" (click)="toggleSection(section.id)">
+        <svg class="chevron" [class.collapsed]="isSectionCollapsed(section.id)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+        <h3 class="section-title">{{ section.name }}</h3>
+        <span class="section-count">{{ getTasksForSection(section.id).length }}</span>
+      </div>
+      @if (!isSectionCollapsed(section.id)) {
+        <div class="section-tasks">
+          @for (task of getTasksForSection(section.id); track task.id) {
+            <app-task-item
+              [task]="task"
+              [allLabels]="labels()"
+              (updated)="onTaskUpdated($event)"
+              (deleted)="onTaskDeleted($event)"
+              (editRequested)="onEditTask($event)"
+            />
+          }
+          <button class="add-task-btn" (click)="onAddTaskToSection(section.id)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add task</span>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <button class="add-section-btn" (click)="onAddSection()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span>Add section</span>
+  </button>
+</div>
