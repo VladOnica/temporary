@@ -1,0 +1,87 @@
+<div class="page">
+  <div class="page-header">
+    <div class="page-title-row">
+      <h1 class="page-title">
+        <svg class="page-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+          <path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"></path>
+        </svg>
+        Inbox
+      </h1>
+      <div class="view-toggle">
+        <button
+          class="view-btn"
+          [class.active]="currentView() === 'list'"
+          (click)="setView('list')"
+          title="List view"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+        </button>
+        <button
+          class="view-btn"
+          [class.active]="currentView() === 'board'"
+          (click)="setView('board')"
+          title="Board view"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    @if (currentView() === 'list') {
+      <app-task-list
+        [tasks]="tasks()"
+        [sections]="sections()"
+        [labels]="labels()"
+        (taskUpdated)="onTaskUpdated()"
+        (taskDeleted)="onTaskDeleted()"
+        (taskEditRequested)="onEditTask($event)"
+        (addTaskToSection)="onAddTask($event)"
+        (addSection)="onAddSection()"
+      />
+    } @else {
+      <app-task-board
+        [tasks]="tasks()"
+        [sections]="sections()"
+        [labels]="labels()"
+        (taskUpdated)="onTaskUpdated()"
+        (taskDeleted)="onTaskDeleted()"
+        (taskEditRequested)="onEditTask($event)"
+        (addTaskToSection)="onAddTask($event)"
+        (addSection)="onAddSection()"
+      />
+    }
+  </div>
+</div>
+
+@if (showTaskForm()) {
+  <app-task-form
+    [task]="editingTask()"
+    [defaultProjectId]="null"
+    [defaultSectionId]="defaultSectionId()"
+    (saved)="onTaskSaved()"
+    (cancelled)="showTaskForm.set(false)"
+  />
+}
+
+@if (showSectionForm()) {
+  <app-section-form
+    [projectId]="null"
+    (saved)="onSectionSaved()"
+    (cancelled)="showSectionForm.set(false)"
+  />
+}
