@@ -1,0 +1,27 @@
+# Build output
+target/
+
+# IDE
+.idea
+.vscode
+*.iml
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Logs
+*.log
+
+# Maven wrapper (if not needed)
+.mvn/wrapper/maven-wrapper.jar

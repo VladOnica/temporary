@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.angular/
+
+# IDE
+.idea
+.vscode
+*.iml
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Test and config
+coverage/
+e2e/
+*.spec.ts
+karma.conf.js
+.editorconfig
+
+# Logs
+*.log
+npm-debug.log*
