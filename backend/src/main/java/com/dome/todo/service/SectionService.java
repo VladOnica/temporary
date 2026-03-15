@@ -3,10 +3,10 @@ package com.dome.todo.service;
 import com.dome.todo.dto.ReorderRequest;
 import com.dome.todo.dto.SectionRequest;
 import com.dome.todo.dto.SectionResponse;
-import com.dome.todo.entity.Project;
+import com.dome.todo.entity.Module;
 import com.dome.todo.entity.Section;
 import com.dome.todo.exception.ResourceNotFoundException;
-import com.dome.todo.repository.ProjectRepository;
+import com.dome.todo.repository.ModuleRepository;
 import com.dome.todo.repository.SectionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,7 +20,7 @@ import java.util.List;
 public class SectionService {
 
     private final SectionRepository sectionRepository;
-    private final ProjectRepository projectRepository;
+    private final ModuleRepository moduleRepository;
 
     @Transactional(readOnly = true)
     public List<SectionResponse> getAllSections() {
@@ -41,14 +41,14 @@ public class SectionService {
                 .name(request.getName())
                 .build();
 
-        if (request.getProjectId() != null) {
-            Project project = projectRepository.findById(request.getProjectId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Project", request.getProjectId()));
-            section.setProject(project);
-            int maxPosition = sectionRepository.findMaxPositionByProjectId(request.getProjectId());
+        if (request.getModuleId() != null) {
+            Module module = moduleRepository.findById(request.getModuleId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Module", request.getModuleId()));
+            section.setModule(module);
+            int maxPosition = sectionRepository.findMaxPositionByModuleId(request.getModuleId());
             section.setPosition(request.getPosition() != null ? request.getPosition() : maxPosition + 1);
         } else {
-            int maxPosition = sectionRepository.findMaxPositionByProjectIsNull();
+            int maxPosition = sectionRepository.findMaxPositionByModuleIsNull();
             section.setPosition(request.getPosition() != null ? request.getPosition() : maxPosition + 1);
         }
 
@@ -60,12 +60,12 @@ public class SectionService {
         Section section = findSectionOrThrow(id);
         section.setName(request.getName());
 
-        if (request.getProjectId() != null) {
-            Project project = projectRepository.findById(request.getProjectId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Project", request.getProjectId()));
-            section.setProject(project);
+        if (request.getModuleId() != null) {
+            Module module = moduleRepository.findById(request.getModuleId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Module", request.getModuleId()));
+            section.setModule(module);
         } else {
-            section.setProject(null);
+            section.setModule(null);
         }
 
         if (request.getPosition() != null) {
@@ -84,17 +84,17 @@ public class SectionService {
     public SectionResponse reorderSection(ReorderRequest request) {
         Section section = findSectionOrThrow(request.getId());
 
-        Long projectId = request.getNewProjectId();
+        Long moduleId = request.getNewModuleId();
         List<Section> siblings;
 
-        if (projectId != null) {
-            Project project = projectRepository.findById(projectId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Project", projectId));
-            section.setProject(project);
-            siblings = sectionRepository.findByProjectIdOrderByPositionAsc(projectId);
+        if (moduleId != null) {
+            Module module = moduleRepository.findById(moduleId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Module", moduleId));
+            section.setModule(module);
+            siblings = sectionRepository.findByModuleIdOrderByPositionAsc(moduleId);
         } else {
-            section.setProject(null);
-            siblings = sectionRepository.findByProjectIsNullOrderByPositionAsc();
+            section.setModule(null);
+            siblings = sectionRepository.findByModuleIsNullOrderByPositionAsc();
         }
 
         siblings.remove(section);
@@ -112,7 +112,7 @@ public class SectionService {
 
     @Transactional(readOnly = true)
     public List<SectionResponse> getInboxSections() {
-        return sectionRepository.findByProjectIsNullOrderByPositionAsc()
+        return sectionRepository.findByModuleIsNullOrderByPositionAsc()
                 .stream()
                 .map(SectionResponse::fromEntity)
                 .toList();

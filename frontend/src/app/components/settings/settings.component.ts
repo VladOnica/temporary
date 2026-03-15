@@ -1,22 +1,30 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { UserSettingsService } from '../../services/user-settings.service';
 import { ThemeMode, DefaultView } from '../../models/user-settings.model';
+import { TranslateService, Language, LANGUAGES } from '../../services/translate.service';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
 })
 export class SettingsComponent {
   private readonly settingsService = inject(UserSettingsService);
+  private readonly translateService = inject(TranslateService);
+  private readonly http = inject(HttpClient);
 
   theme = this.settingsService.theme;
   defaultView = this.settingsService.defaultView;
+  currentLang = this.translateService.currentLang;
+  languages = LANGUAGES;
 
   saving = signal(false);
+  importStatus = signal<'idle' | 'success' | 'error'>('idle');
 
   setTheme(mode: ThemeMode): void {
     this.settingsService.setTheme(mode);
@@ -26,6 +34,64 @@ export class SettingsComponent {
   setDefaultView(view: DefaultView): void {
     this.settingsService.setDefaultView(view);
     this.persistSettings();
+  }
+
+  setLanguage(lang: Language): void {
+    this.translateService.setLanguage(lang);
+  }
+
+  exportJson(): void {
+    this.http.get('/api/data/export/json', { responseType: 'blob' }).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tasks.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+    });
+  }
+
+  exportCsv(): void {
+    this.http.get('/api/data/export/csv', { responseType: 'blob' }).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tasks.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+    });
+  }
+
+  importJson(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+
+    const file = input.files[0];
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const tasks = JSON.parse(reader.result as string);
+        this.http.post('/api/data/import/json', tasks).subscribe({
+          next: () => {
+            this.importStatus.set('success');
+            setTimeout(() => this.importStatus.set('idle'), 3000);
+          },
+          error: () => {
+            this.importStatus.set('error');
+            setTimeout(() => this.importStatus.set('idle'), 3000);
+          },
+        });
+      } catch {
+        this.importStatus.set('error');
+        setTimeout(() => this.importStatus.set('idle'), 3000);
+      }
+    };
+    reader.readAsText(file);
+    input.value = '';
   }
 
   private persistSettings(): void {

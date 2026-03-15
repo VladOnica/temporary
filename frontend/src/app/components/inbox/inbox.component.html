@@ -8,37 +8,128 @@
         </svg>
         Inbox
       </h1>
-      <div class="view-toggle">
+      <div class="header-actions">
         <button
-          class="view-btn"
-          [class.active]="currentView() === 'list'"
-          (click)="setView('list')"
-          title="List view"
+          class="filter-toggle-btn"
+          [class.active]="showFilters() || filtersActive"
+          (click)="toggleFilters()"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="8" y1="6" x2="21" y2="6"></line>
-            <line x1="8" y1="12" x2="21" y2="12"></line>
-            <line x1="8" y1="18" x2="21" y2="18"></line>
-            <line x1="3" y1="6" x2="3.01" y2="6"></line>
-            <line x1="3" y1="12" x2="3.01" y2="12"></line>
-            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
           </svg>
+          {{ 'filter.title' | t }}
+          @if (filtersActive) {
+            <span class="filter-badge"></span>
+          }
         </button>
-        <button
-          class="view-btn"
-          [class.active]="currentView() === 'board'"
-          (click)="setView('board')"
-          title="Board view"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7"></rect>
-            <rect x="14" y="3" width="7" height="7"></rect>
-            <rect x="14" y="14" width="7" height="7"></rect>
-            <rect x="3" y="14" width="7" height="7"></rect>
-          </svg>
-        </button>
+        <div class="view-toggle">
+          <button
+            class="view-btn"
+            [class.active]="currentView() === 'list'"
+            (click)="setView('list')"
+            title="List view"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+          </button>
+          <button
+            class="view-btn"
+            [class.active]="currentView() === 'board'"
+            (click)="setView('board')"
+            title="Board view"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
+
+    @if (showFilters()) {
+      <div class="filter-panel">
+        <div class="filter-group">
+          <label class="filter-label">{{ 'filter.title' | t }}</label>
+          <div class="filter-options">
+            <button class="filter-chip" [class.active]="filterCompleted() === undefined" (click)="setFilterCompleted(undefined)">
+              {{ 'filter.all' | t }}
+            </button>
+            <button class="filter-chip" [class.active]="filterCompleted() === false" (click)="setFilterCompleted(false)">
+              {{ 'filter.active' | t }}
+            </button>
+            <button class="filter-chip" [class.active]="filterCompleted() === true" (click)="setFilterCompleted(true)">
+              {{ 'filter.completed' | t }}
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">{{ 'priority.urgent' | t }}</label>
+          <div class="filter-options">
+            <button class="filter-chip" [class.active]="filterPriority() === undefined" (click)="setFilterPriority(undefined)">
+              {{ 'filter.all' | t }}
+            </button>
+            <button class="filter-chip priority-1" [class.active]="filterPriority() === 1" (click)="setFilterPriority(1)">
+              {{ 'priority.urgent' | t }}
+            </button>
+            <button class="filter-chip priority-2" [class.active]="filterPriority() === 2" (click)="setFilterPriority(2)">
+              {{ 'priority.high' | t }}
+            </button>
+            <button class="filter-chip priority-3" [class.active]="filterPriority() === 3" (click)="setFilterPriority(3)">
+              {{ 'priority.medium' | t }}
+            </button>
+            <button class="filter-chip priority-4" [class.active]="filterPriority() === 4" (click)="setFilterPriority(4)">
+              {{ 'priority.none' | t }}
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">{{ 'filter.sort_by' | t }}</label>
+          <div class="filter-options">
+            <button class="filter-chip" [class.active]="sortBy() === 'dueDate'" (click)="setSortBy('dueDate')">
+              {{ 'filter.sort_date' | t }}
+            </button>
+            <button class="filter-chip" [class.active]="sortBy() === 'priority'" (click)="setSortBy('priority')">
+              {{ 'filter.sort_priority' | t }}
+            </button>
+            <button class="filter-chip" [class.active]="sortBy() === 'title'" (click)="setSortBy('title')">
+              {{ 'filter.sort_title' | t }}
+            </button>
+            <button class="filter-chip" [class.active]="sortBy() === 'createdAt'" (click)="setSortBy('createdAt')">
+              {{ 'filter.sort_created' | t }}
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">{{ 'filter.ascending' | t }} / {{ 'filter.descending' | t }}</label>
+          <div class="filter-options">
+            <button class="filter-chip" [class.active]="sortDir() === 'asc'" (click)="setSortDir('asc')">
+              {{ 'filter.ascending' | t }}
+            </button>
+            <button class="filter-chip" [class.active]="sortDir() === 'desc'" (click)="setSortDir('desc')">
+              {{ 'filter.descending' | t }}
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-actions">
+          <button class="clear-filters-btn" (click)="clearFilters()">
+            {{ 'filter.clear' | t }}
+          </button>
+        </div>
+      </div>
+    }
   </div>
 
   <div class="page-content">
@@ -46,7 +137,6 @@
       <app-task-list
         [tasks]="tasks()"
         [sections]="sections()"
-        [labels]="labels()"
         (taskUpdated)="onTaskUpdated()"
         (taskDeleted)="onTaskDeleted()"
         (taskEditRequested)="onEditTask($event)"
@@ -57,7 +147,6 @@
       <app-task-board
         [tasks]="tasks()"
         [sections]="sections()"
-        [labels]="labels()"
         (taskUpdated)="onTaskUpdated()"
         (taskDeleted)="onTaskDeleted()"
         (taskEditRequested)="onEditTask($event)"
@@ -71,7 +160,7 @@
 @if (showTaskForm()) {
   <app-task-form
     [task]="editingTask()"
-    [defaultProjectId]="null"
+    [defaultModuleId]="null"
     [defaultSectionId]="defaultSectionId()"
     (saved)="onTaskSaved()"
     (cancelled)="showTaskForm.set(false)"
@@ -80,7 +169,7 @@
 
 @if (showSectionForm()) {
   <app-section-form
-    [projectId]="null"
+    [moduleId]="null"
     (saved)="onSectionSaved()"
     (cancelled)="showSectionForm.set(false)"
   />

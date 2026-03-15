@@ -2,7 +2,6 @@ import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Task } from '../../../models/task.model';
 import { Section } from '../../../models/section.model';
-import { Label } from '../../../models/label.model';
 import { TaskItemComponent } from '../task-item/task-item.component';
 
 @Component({
@@ -15,7 +14,6 @@ import { TaskItemComponent } from '../task-item/task-item.component';
 export class TaskListComponent {
   tasks = input.required<Task[]>();
   sections = input.required<Section[]>();
-  labels = input<Label[]>([]);
 
   taskUpdated = output<Task>();
   taskDeleted = output<number>();

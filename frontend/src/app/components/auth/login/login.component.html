@@ -1,0 +1,70 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"></path>
+          <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
+        </svg>
+      </div>
+      <h1 class="logo-text">Dome</h1>
+    </div>
+
+    <h2 class="auth-title">{{ 'auth.login' | t }}</h2>
+
+    @if (error()) {
+      <div class="auth-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ error() }}</span>
+      </div>
+    }
+
+    <form (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="form-group">
+        <label for="email">{{ 'auth.email' | t }}</label>
+        <input
+          id="email"
+          type="email"
+          [(ngModel)]="email"
+          name="email"
+          [placeholder]="'auth.email' | t"
+          autocomplete="email"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">{{ 'auth.password' | t }}</label>
+        <input
+          id="password"
+          type="password"
+          [(ngModel)]="password"
+          name="password"
+          [placeholder]="'auth.password' | t"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="auth-submit"
+        [disabled]="isLoading() || !email.trim() || !password.trim()"
+      >
+        @if (isLoading()) {
+          <span class="spinner"></span>
+        }
+        {{ 'auth.login_btn' | t }}
+      </button>
+    </form>
+
+    <p class="auth-link">
+      {{ 'auth.no_account' | t }}
+      <a routerLink="/register">{{ 'auth.register' | t }}</a>
+    </p>
+  </div>
+</div>

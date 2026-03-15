@@ -2,7 +2,7 @@ export interface Section {
   id: number;
   name: string;
   position: number;
-  projectId: number | null;
+  moduleId: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -10,7 +10,7 @@ export interface Section {
 export interface CreateSectionRequest {
   name: string;
   position?: number;
-  projectId?: number | null;
+  moduleId?: number | null;
 }
 
 export interface UpdateSectionRequest extends Partial<CreateSectionRequest> {

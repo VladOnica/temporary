@@ -2,13 +2,11 @@ import { Component, inject, input, output, OnInit, signal } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Task, CreateTaskRequest } from '../../../models/task.model';
-import { Project } from '../../../models/project.model';
+import { Module } from '../../../models/module.model';
 import { Section } from '../../../models/section.model';
-import { Label } from '../../../models/label.model';
 import { TaskService } from '../../../services/task.service';
-import { ProjectService } from '../../../services/project.service';
+import { ModuleService } from '../../../services/module.service';
 import { SectionService } from '../../../services/section.service';
-import { LabelService } from '../../../services/label.service';
 
 @Component({
   selector: 'app-task-form',
@@ -19,13 +17,13 @@ import { LabelService } from '../../../services/label.service';
 })
 export class TaskFormComponent implements OnInit {
   private readonly taskService = inject(TaskService);
-  private readonly projectService = inject(ProjectService);
+  private readonly moduleService = inject(ModuleService);
   private readonly sectionService = inject(SectionService);
-  private readonly labelService = inject(LabelService);
 
   task = input<Task | null>(null);
-  defaultProjectId = input<number | null>(null);
+  defaultModuleId = input<number | null>(null);
   defaultSectionId = input<number | null>(null);
+  defaultDueDate = input<string | null>(null);
   saved = output<Task>();
   cancelled = output<void>();
 
@@ -33,14 +31,14 @@ export class TaskFormComponent implements OnInit {
   description = '';
   priority = 4;
   dueDate = '';
-  projectId: number | null = null;
+  dueTime = '';
+  moduleId: number | null = null;
   sectionId: number | null = null;
-  selectedLabels: number[] = [];
+  recurrenceType = 'NONE';
+  recurrenceInterval = 1;
 
-  projects = signal<Project[]>([]);
+  modules = signal<Module[]>([]);
   sections = signal<Section[]>([]);
-  allLabels = signal<Label[]>([]);
-  showLabelDropdown = signal(false);
   isSubmitting = signal(false);
 
   get isEditing(): boolean {
@@ -48,38 +46,45 @@ export class TaskFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadProjects();
-    this.loadLabels();
+    this.loadModules();
 
     const t = this.task();
     if (t) {
       this.title = t.title;
       this.description = t.description || '';
       this.priority = t.priority;
-      this.dueDate = t.dueDate || '';
-      this.projectId = t.projectId ?? null;
+      if (t.dueDate) {
+        const parsed = this.parseDueDateTime(t.dueDate);
+        this.dueDate = parsed.date;
+        this.dueTime = parsed.time;
+      }
+      this.moduleId = t.moduleId ?? null;
       this.sectionId = t.sectionId ?? null;
-      this.selectedLabels = (t.labels || []).map((l) => l.id);
+      this.recurrenceType = t.recurrenceType || 'NONE';
+      this.recurrenceInterval = t.recurrenceInterval || 1;
     } else {
-      this.projectId = this.defaultProjectId();
+      this.moduleId = this.defaultModuleId();
       this.sectionId = this.defaultSectionId();
+      if (this.defaultDueDate()) {
+        this.dueDate = this.defaultDueDate()!;
+      }
     }
 
-    if (this.projectId) {
-      this.loadSections(this.projectId);
+    if (this.moduleId) {
+      this.loadSections(this.moduleId);
     } else {
       this.loadInboxSections();
     }
   }
 
-  loadProjects(): void {
-    this.projectService.getAll().subscribe({
-      next: (projects) => this.projects.set(projects),
+  loadModules(): void {
+    this.moduleService.getAll().subscribe({
+      next: (modules) => this.modules.set(modules),
     });
   }
 
-  loadSections(projectId: number): void {
-    this.sectionService.getByProject(projectId).subscribe({
+  loadSections(moduleId: number): void {
+    this.sectionService.getByModule(moduleId).subscribe({
       next: (sections) => this.sections.set(sections),
     });
   }
@@ -90,39 +95,17 @@ export class TaskFormComponent implements OnInit {
     });
   }
 
-  loadLabels(): void {
-    this.labelService.getAll().subscribe({
-      next: (labels) => this.allLabels.set(labels),
-    });
+  onRecurrenceChange(): void {
+    this.recurrenceInterval = 1;
   }
 
-  onProjectChange(): void {
+  onModuleChange(): void {
     this.sectionId = null;
-    if (this.projectId) {
-      this.loadSections(this.projectId);
+    if (this.moduleId) {
+      this.loadSections(this.moduleId);
     } else {
       this.loadInboxSections();
     }
-  }
-
-  toggleLabel(labelId: number): void {
-    const idx = this.selectedLabels.indexOf(labelId);
-    if (idx >= 0) {
-      this.selectedLabels.splice(idx, 1);
-    } else {
-      this.selectedLabels.push(labelId);
-    }
-  }
-
-  isLabelSelected(labelId: number): boolean {
-    return this.selectedLabels.includes(labelId);
-  }
-
-  getSelectedLabelNames(): string {
-    return this.allLabels()
-      .filter((l) => this.selectedLabels.includes(l.id))
-      .map((l) => l.name)
-      .join(', ');
   }
 
   onSubmit(): void {
@@ -133,10 +116,12 @@ export class TaskFormComponent implements OnInit {
       title: this.title.trim(),
       description: this.description.trim(),
       priority: this.priority,
-      dueDate: this.dueDate || null,
-      projectId: this.projectId,
+      dueDate: this.buildDueDateTime(),
+      moduleId: this.moduleId,
       sectionId: this.sectionId,
-      labelIds: this.selectedLabels,
+      labelIds: [],
+      recurrenceType: this.recurrenceType,
+      recurrenceInterval: this.recurrenceInterval,
     };
 
     const obs = this.isEditing
@@ -162,5 +147,27 @@ export class TaskFormComponent implements OnInit {
     if ((event.target as HTMLElement).classList.contains('modal-overlay')) {
       this.onCancel();
     }
+  }
+
+  clearTime(): void {
+    this.dueTime = '';
+  }
+
+  private buildDueDateTime(): string | null {
+    if (!this.dueDate) return null;
+    if (this.dueTime) {
+      return `${this.dueDate}T${this.dueTime}:00`;
+    }
+    return `${this.dueDate}T00:00:00`;
+  }
+
+  private parseDueDateTime(dueDate: string): { date: string; time: string } {
+    if (dueDate.includes('T')) {
+      const [datePart, timePart] = dueDate.split('T');
+      const time = timePart ? timePart.substring(0, 5) : '';
+      const hasTime = time && time !== '00:00';
+      return { date: datePart, time: hasTime ? time : '' };
+    }
+    return { date: dueDate, time: '' };
   }
 }

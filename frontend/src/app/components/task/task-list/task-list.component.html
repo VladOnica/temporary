@@ -4,7 +4,6 @@
     @for (task of unsectionedTasks; track task.id) {
       <app-task-item
         [task]="task"
-        [allLabels]="labels()"
         (updated)="onTaskUpdated($event)"
         (deleted)="onTaskDeleted($event)"
         (editRequested)="onEditTask($event)"
@@ -34,8 +33,7 @@
           @for (task of getTasksForSection(section.id); track task.id) {
             <app-task-item
               [task]="task"
-              [allLabels]="labels()"
-              (updated)="onTaskUpdated($event)"
+                    (updated)="onTaskUpdated($event)"
               (deleted)="onTaskDeleted($event)"
               (editRequested)="onEditTask($event)"
             />

@@ -16,7 +16,7 @@ public class ReorderRequest {
     @NotNull(message = "New position is required")
     private Integer newPosition;
 
-    private Long newProjectId;
+    private Long newModuleId;
 
     private Long newSectionId;
 }

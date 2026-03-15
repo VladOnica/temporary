@@ -2,37 +2,28 @@ import { Component, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from '../sidebar/sidebar.component';
-import { ProjectFormComponent } from '../../project/project-form/project-form.component';
-import { LabelFormComponent } from '../../label/label-form/label-form.component';
+import { ModuleFormComponent } from '../../module/module-form/module-form.component';
+import { ChatSidebarComponent } from '../../chat/chat-sidebar.component';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, SidebarComponent, ProjectFormComponent, LabelFormComponent],
+  imports: [CommonModule, RouterOutlet, SidebarComponent, ModuleFormComponent, ChatSidebarComponent],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss',
 })
 export class MainLayoutComponent {
   @ViewChild(SidebarComponent) sidebar!: SidebarComponent;
 
-  showProjectForm = signal(false);
-  showLabelForm = signal(false);
+  showModuleForm = signal(false);
 
-  onAddProject(): void {
-    this.showProjectForm.set(true);
+  onAddModule(): void {
+    this.showModuleForm.set(true);
   }
 
-  onAddLabel(): void {
-    this.showLabelForm.set(true);
+  onModuleCreated(): void {
+    this.showModuleForm.set(false);
+    this.sidebar.loadModules();
   }
 
-  onProjectCreated(): void {
-    this.showProjectForm.set(false);
-    this.sidebar.loadProjects();
-  }
-
-  onLabelCreated(): void {
-    this.showLabelForm.set(false);
-    this.sidebar.loadLabels();
-  }
 }

@@ -29,8 +29,8 @@ public class Section {
     private Integer position;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "project_id")
-    private Project project;
+    @JoinColumn(name = "module_id")
+    private Module module;
 
     @OneToMany(mappedBy = "section", cascade = CascadeType.ALL)
     @Builder.Default

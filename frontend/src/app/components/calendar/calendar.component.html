@@ -1,0 +1,322 @@
+<div class="calendar-page">
+  <!-- Header -->
+  <div class="calendar-header">
+    <div class="header-left">
+      <h1 class="page-title">
+        <svg class="page-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        Calendar
+      </h1>
+    </div>
+
+    <div class="header-center">
+      <button class="nav-btn" (click)="navigate(-1)" title="Previous">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <h2 class="header-title">{{ headerTitle() }}</h2>
+      <button class="nav-btn" (click)="navigate(1)" title="Next">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+      <button class="today-btn" (click)="goToToday()">Today</button>
+    </div>
+
+    <div class="header-right">
+      <div class="view-toggle">
+        <button
+          class="view-btn"
+          [class.active]="currentView() === 'month'"
+          (click)="setView('month')"
+        >
+          Month
+        </button>
+        <button
+          class="view-btn"
+          [class.active]="currentView() === 'week'"
+          (click)="setView('week')"
+        >
+          Week
+        </button>
+        <button
+          class="view-btn"
+          [class.active]="currentView() === 'day'"
+          (click)="setView('day')"
+        >
+          Day
+        </button>
+      </div>
+      <button class="add-task-btn" (click)="openAddTask(selectedDate() ?? undefined)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        New task
+      </button>
+    </div>
+  </div>
+
+  <!-- Month View -->
+  @if (currentView() === 'month') {
+    <div class="calendar-grid month-grid">
+      <div class="weekday-header">
+        @for (day of weekDays; track day) {
+          <div class="weekday-cell">{{ day }}</div>
+        }
+      </div>
+      <div class="days-grid">
+        @for (day of calendarDays(); track day.date.getTime()) {
+          <div
+            class="day-cell"
+            [class.other-month]="!day.isCurrentMonth"
+            [class.today]="day.isToday"
+            [class.selected]="day.isSelected"
+            (click)="selectDay(day)"
+            (dblclick)="onDayDoubleClick(day)"
+          >
+            <div class="day-number" [class.today-number]="day.isToday">
+              {{ day.date.getDate() }}
+            </div>
+            <div class="day-tasks">
+              @for (task of day.tasks.slice(0, 3); track task.id) {
+                <div
+                  class="task-pill"
+                  [class]="getTaskPriorityClass(task)"
+                  [class.completed]="task.completed"
+                  (click)="onEditTask(task); $event.stopPropagation()"
+                  [title]="task.title"
+                >
+                  <span class="task-pill-dot"></span>
+                  @if (hasTime(task)) {
+                    <span class="task-pill-time">{{ getTaskTime(task) }}</span>
+                  }
+                  <span class="task-pill-title">{{ task.title }}</span>
+                </div>
+              }
+              @if (day.tasks.length > 3) {
+                <div class="more-tasks" (click)="selectDay(day); $event.stopPropagation()">
+                  +{{ day.tasks.length - 3 }} more
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Week View -->
+  @if (currentView() === 'week') {
+    <div class="calendar-grid week-grid">
+      <div class="weekday-header">
+        @for (day of calendarDays(); track day.date.getTime()) {
+          <div class="weekday-cell week-header-cell" [class.today]="day.isToday">
+            <span class="week-day-name">{{ weekDays[day.date.getDay()] }}</span>
+            <span class="week-day-number" [class.today-number]="day.isToday">{{ day.date.getDate() }}</span>
+          </div>
+        }
+      </div>
+      <div class="week-body">
+        @for (day of calendarDays(); track day.date.getTime()) {
+          <div
+            class="week-day-column"
+            [class.today]="day.isToday"
+            [class.selected]="day.isSelected"
+            (click)="selectDay(day)"
+            (dblclick)="onDayDoubleClick(day)"
+          >
+            <div class="week-tasks">
+              @for (task of day.tasks; track task.id) {
+                <div
+                  class="week-task-card"
+                  [class]="getTaskPriorityClass(task)"
+                  [class.completed]="task.completed"
+                  (click)="onEditTask(task); $event.stopPropagation()"
+                >
+                  <div class="week-task-checkbox" (click)="onToggleTask(task); $event.stopPropagation()">
+                    @if (task.completed) {
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                      </svg>
+                    }
+                  </div>
+                  <div class="week-task-info">
+                    <span class="week-task-title">{{ task.title }}</span>
+                    <div class="week-task-meta">
+                      @if (hasTime(task)) {
+                        <span class="week-task-time">{{ getTaskTime(task) }}</span>
+                      }
+                      @if (task.moduleName) {
+                        <span class="week-task-module">{{ task.moduleName }}</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+              @if (day.tasks.length === 0) {
+                <div class="empty-day-hint">No tasks</div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Day View -->
+  @if (currentView() === 'day') {
+    <div class="day-view">
+      @for (day of calendarDays(); track day.date.getTime()) {
+        <div class="day-view-header">
+          <h3 class="day-view-title" [class.today]="day.isToday">
+            {{ formatDayHeader(day.date) }}
+          </h3>
+          <button class="add-task-link" (click)="openAddTask(day.date)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add task
+          </button>
+        </div>
+        <div class="day-task-list">
+          @for (task of day.tasks; track task.id) {
+            <div
+              class="day-task-item"
+              [class]="getTaskPriorityClass(task)"
+              [class.completed]="task.completed"
+            >
+              <button
+                class="day-task-checkbox"
+                (click)="onToggleTask(task)"
+              >
+                @if (task.completed) {
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                  </svg>
+                }
+              </button>
+              <div class="day-task-content" (click)="onEditTask(task)">
+                <div class="day-task-header">
+                  <div class="day-task-title">{{ task.title }}</div>
+                  @if (hasTime(task)) {
+                    <span class="day-task-time">{{ getTaskTime(task) }}</span>
+                  }
+                </div>
+                @if (task.description) {
+                  <div class="day-task-description">{{ task.description }}</div>
+                }
+                <div class="day-task-meta">
+                  @if (task.moduleName) {
+                    <span class="day-task-module">{{ task.moduleName }}</span>
+                  }
+                </div>
+              </div>
+              <div class="day-task-actions">
+                <button class="action-btn" (click)="onEditTask(task)" title="Edit task">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
+                <button class="action-btn delete-btn" (click)="onDeleteTask(task)" title="Delete task">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          }
+          @if (day.tasks.length === 0) {
+            <div class="empty-day">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>No tasks scheduled for this day</span>
+              <button class="empty-add-btn" (click)="openAddTask(day.date)">Add a task</button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Day Detail Sidebar (month view) -->
+  @if (showDayDetail() && currentView() === 'month' && selectedDate()) {
+    <div class="day-detail-overlay" (click)="closeDayDetail()">
+      <div class="day-detail-panel" (click)="$event.stopPropagation()">
+        <div class="day-detail-header">
+          <h3>{{ formatDayHeader(selectedDate()!) }}</h3>
+          <button class="close-btn" (click)="closeDayDetail()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="day-detail-body">
+          @for (task of selectedDayTasks(); track task.id) {
+            <div
+              class="detail-task-item"
+              [class]="getTaskPriorityClass(task)"
+              [class.completed]="task.completed"
+            >
+              <button class="detail-task-checkbox" (click)="onToggleTask(task)">
+                @if (task.completed) {
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                  </svg>
+                }
+              </button>
+              <div class="detail-task-content" (click)="onEditTask(task)">
+                <span class="detail-task-title">{{ task.title }}</span>
+                <div class="detail-task-meta">
+                  @if (hasTime(task)) {
+                    <span class="detail-task-time">{{ getTaskTime(task) }}</span>
+                  }
+                  @if (task.moduleName) {
+                    <span class="detail-task-module">{{ task.moduleName }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+          @if (selectedDayTasks().length === 0) {
+            <div class="detail-empty">No tasks for this day</div>
+          }
+        </div>
+        <div class="day-detail-footer">
+          <button class="detail-add-btn" (click)="openAddTask(selectedDate()!)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add task
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Task Form Modal -->
+@if (showTaskForm()) {
+  <app-task-form
+    [task]="editingTask()"
+    [defaultModuleId]="null"
+    [defaultSectionId]="null"
+    [defaultDueDate]="defaultDueDate"
+    (saved)="onTaskSaved()"
+    (cancelled)="showTaskForm.set(false)"
+  />
+}

@@ -3,7 +3,7 @@ package com.dome.todo.dto;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
@@ -25,13 +25,17 @@ public class TaskRequest {
     @Max(value = 4, message = "Priority must be between 1 and 4")
     private Integer priority;
 
-    private LocalDate dueDate;
+    private LocalDateTime dueDate;
 
     private Integer position;
 
-    private Long projectId;
+    private Long moduleId;
 
     private Long sectionId;
 
     private List<Long> labelIds;
+
+    private String recurrenceType;
+
+    private Integer recurrenceInterval;
 }

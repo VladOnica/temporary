@@ -15,7 +15,7 @@ export class SectionFormComponent implements OnInit {
   private readonly sectionService = inject(SectionService);
 
   section = input<Section | null>(null);
-  projectId = input<number | null>(null);
+  moduleId = input<number | null>(null);
   saved = output<Section>();
   cancelled = output<void>();
 
@@ -39,7 +39,7 @@ export class SectionFormComponent implements OnInit {
     this.isSubmitting.set(true);
     const request: CreateSectionRequest = {
       name: this.name.trim(),
-      projectId: this.projectId(),
+      moduleId: this.moduleId(),
     };
 
     const obs = this.isEditing

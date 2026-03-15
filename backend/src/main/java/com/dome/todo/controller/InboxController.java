@@ -17,20 +17,20 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/inbox")
 @RequiredArgsConstructor
-@Tag(name = "Inbox", description = "Inbox endpoints - tasks and sections without a project")
+@Tag(name = "Inbox", description = "Inbox endpoints - tasks and sections without a module")
 public class InboxController {
 
     private final TaskService taskService;
     private final SectionService sectionService;
 
     @GetMapping("/tasks")
-    @Operation(summary = "Get all inbox tasks (tasks with no project)")
+    @Operation(summary = "Get all inbox tasks (tasks with no module)")
     public ResponseEntity<List<TaskResponse>> getInboxTasks() {
         return ResponseEntity.ok(taskService.getInboxTasks());
     }
 
     @GetMapping("/sections")
-    @Operation(summary = "Get all inbox sections (sections with no project)")
+    @Operation(summary = "Get all inbox sections (sections with no module)")
     public ResponseEntity<List<SectionResponse>> getInboxSections() {
         return ResponseEntity.ok(sectionService.getInboxSections());
     }

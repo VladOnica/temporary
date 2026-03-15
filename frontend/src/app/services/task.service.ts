@@ -1,7 +1,14 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Task, CreateTaskRequest, UpdateTaskRequest } from '../models/task.model';
+
+export interface FilterParams {
+  completed?: boolean;
+  priority?: number;
+  sortBy?: string;
+  sortDir?: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class TaskService {
@@ -16,8 +23,8 @@ export class TaskService {
     return this.http.get<Task>(`${this.baseUrl}/${id}`);
   }
 
-  getByProject(projectId: number): Observable<Task[]> {
-    return this.http.get<Task[]>(`/api/projects/${projectId}/tasks`);
+  getByModule(moduleId: number): Observable<Task[]> {
+    return this.http.get<Task[]>(`/api/modules/${moduleId}/tasks`);
   }
 
   getInbox(): Observable<Task[]> {
@@ -35,6 +42,37 @@ export class TaskService {
 
   toggle(id: number): Observable<Task> {
     return this.http.patch<Task>(`${this.baseUrl}/${id}/toggle`, {});
+  }
+
+  getByDateRange(start: string, end: string): Observable<Task[]> {
+    return this.http.get<Task[]>(
+      `${this.baseUrl}/calendar?start=${start}&end=${end}`
+    );
+  }
+
+  getToday(): Observable<Task[]> {
+    return this.http.get<Task[]>(`${this.baseUrl}/today`);
+  }
+
+  search(query: string): Observable<Task[]> {
+    return this.http.get<Task[]>(`${this.baseUrl}/search?q=${encodeURIComponent(query)}`);
+  }
+
+  getFiltered(params: FilterParams): Observable<Task[]> {
+    let httpParams = new HttpParams();
+    if (params.completed !== undefined) {
+      httpParams = httpParams.set('completed', String(params.completed));
+    }
+    if (params.priority !== undefined) {
+      httpParams = httpParams.set('priority', String(params.priority));
+    }
+    if (params.sortBy) {
+      httpParams = httpParams.set('sortBy', params.sortBy);
+    }
+    if (params.sortDir) {
+      httpParams = httpParams.set('sortDir', params.sortDir);
+    }
+    return this.http.get<Task[]>(`${this.baseUrl}/filtered`, { params: httpParams });
   }
 
   delete(id: number): Observable<void> {

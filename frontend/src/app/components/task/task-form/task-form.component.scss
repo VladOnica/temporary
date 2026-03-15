@@ -143,11 +143,63 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+
+  &.form-row-3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+.time-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .form-input {
+    padding-right: 32px;
+  }
+
+  .form-input:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.time-clear-btn {
+  position: absolute;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: var(--bg-hover);
+  color: var(--text-tertiary);
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  &:hover {
+    background: var(--border);
+    color: var(--text-primary);
+  }
 }
 
 .form-select {
   cursor: pointer;
   appearance: auto;
+}
+
+.recurrence-hint {
+  display: block;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
 }
 
 .label-selector {

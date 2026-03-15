@@ -1,23 +1,17 @@
 <div class="app-layout">
   <app-sidebar
-    (addProjectClicked)="onAddProject()"
-    (addLabelClicked)="onAddLabel()"
+    (addModuleClicked)="onAddModule()"
   ></app-sidebar>
   <main class="main-content">
     <router-outlet></router-outlet>
   </main>
+  <app-chat-sidebar></app-chat-sidebar>
 </div>
 
-@if (showProjectForm()) {
-  <app-project-form
-    (saved)="onProjectCreated()"
-    (cancelled)="showProjectForm.set(false)"
-  ></app-project-form>
+@if (showModuleForm()) {
+  <app-module-form
+    (saved)="onModuleCreated()"
+    (cancelled)="showModuleForm.set(false)"
+  ></app-module-form>
 }
 
-@if (showLabelForm()) {
-  <app-label-form
-    (saved)="onLabelCreated()"
-    (cancelled)="showLabelForm.set(false)"
-  ></app-label-form>
-}

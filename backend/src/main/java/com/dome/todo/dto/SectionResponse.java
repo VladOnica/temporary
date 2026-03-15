@@ -15,8 +15,8 @@ public class SectionResponse {
     private Long id;
     private String name;
     private Integer position;
-    private Long projectId;
-    private String projectName;
+    private Long moduleId;
+    private String moduleName;
     private int taskCount;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -26,8 +26,8 @@ public class SectionResponse {
                 .id(section.getId())
                 .name(section.getName())
                 .position(section.getPosition())
-                .projectId(section.getProject() != null ? section.getProject().getId() : null)
-                .projectName(section.getProject() != null ? section.getProject().getName() : "Inbox")
+                .moduleId(section.getModule() != null ? section.getModule().getId() : null)
+                .moduleName(section.getModule() != null ? section.getModule().getName() : "Inbox")
                 .taskCount(section.getTasks() != null ? section.getTasks().size() : 0)
                 .createdAt(section.getCreatedAt())
                 .updatedAt(section.getUpdatedAt())

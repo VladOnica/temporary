@@ -10,15 +10,15 @@ import java.util.List;
 @Repository
 public interface SectionRepository extends JpaRepository<Section, Long> {
 
-    List<Section> findByProjectIdOrderByPositionAsc(Long projectId);
+    List<Section> findByModuleIdOrderByPositionAsc(Long moduleId);
 
-    List<Section> findByProjectIsNullOrderByPositionAsc();
+    List<Section> findByModuleIsNullOrderByPositionAsc();
 
-    @Query("SELECT COALESCE(MAX(s.position), 0) FROM Section s WHERE s.project.id = :projectId")
-    Integer findMaxPositionByProjectId(Long projectId);
+    @Query("SELECT COALESCE(MAX(s.position), 0) FROM Section s WHERE s.module.id = :moduleId")
+    Integer findMaxPositionByModuleId(Long moduleId);
 
-    @Query("SELECT COALESCE(MAX(s.position), 0) FROM Section s WHERE s.project IS NULL")
-    Integer findMaxPositionByProjectIsNull();
+    @Query("SELECT COALESCE(MAX(s.position), 0) FROM Section s WHERE s.module IS NULL")
+    Integer findMaxPositionByModuleIsNull();
 
     List<Section> findAllByOrderByPositionAsc();
 }

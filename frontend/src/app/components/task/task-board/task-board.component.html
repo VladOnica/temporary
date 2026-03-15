@@ -10,7 +10,6 @@
         <div class="board-card">
           <app-task-item
             [task]="task"
-            [allLabels]="labels()"
             (updated)="onTaskUpdated($event)"
             (deleted)="onTaskDeleted($event)"
             (editRequested)="onEditTask($event)"
@@ -39,8 +38,7 @@
           <div class="board-card">
             <app-task-item
               [task]="task"
-              [allLabels]="labels()"
-              (updated)="onTaskUpdated($event)"
+                (updated)="onTaskUpdated($event)"
               (deleted)="onTaskDeleted($event)"
               (editRequested)="onEditTask($event)"
             />

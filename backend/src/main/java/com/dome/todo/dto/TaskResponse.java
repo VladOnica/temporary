@@ -3,7 +3,6 @@ package com.dome.todo.dto;
 import com.dome.todo.entity.Task;
 import lombok.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -19,13 +18,15 @@ public class TaskResponse {
     private String description;
     private Boolean completed;
     private Integer priority;
-    private LocalDate dueDate;
+    private LocalDateTime dueDate;
     private Integer position;
-    private Long projectId;
-    private String projectName;
+    private Long moduleId;
+    private String moduleName;
     private Long sectionId;
     private String sectionName;
     private List<LabelResponse> labels;
+    private String recurrenceType;
+    private Integer recurrenceInterval;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -38,13 +39,15 @@ public class TaskResponse {
                 .priority(task.getPriority())
                 .dueDate(task.getDueDate())
                 .position(task.getPosition())
-                .projectId(task.getProject() != null ? task.getProject().getId() : null)
-                .projectName(task.getProject() != null ? task.getProject().getName() : "Inbox")
+                .moduleId(task.getModule() != null ? task.getModule().getId() : null)
+                .moduleName(task.getModule() != null ? task.getModule().getName() : "Inbox")
                 .sectionId(task.getSection() != null ? task.getSection().getId() : null)
                 .sectionName(task.getSection() != null ? task.getSection().getName() : null)
                 .labels(task.getLabels() != null
                         ? task.getLabels().stream().map(LabelResponse::fromEntity).toList()
                         : List.of())
+                .recurrenceType(task.getRecurrenceType() != null ? task.getRecurrenceType().name() : "NONE")
+                .recurrenceInterval(task.getRecurrenceInterval() != null ? task.getRecurrenceInterval() : 1)
                 .createdAt(task.getCreatedAt())
                 .updatedAt(task.getUpdatedAt())
                 .build();

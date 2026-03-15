@@ -1,64 +1,53 @@
 import { Component, inject, OnInit, signal, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { ProjectService } from '../../../services/project.service';
-import { LabelService } from '../../../services/label.service';
-import { Project } from '../../../models/project.model';
-import { Label } from '../../../models/label.model';
+import { ModuleService } from '../../../services/module.service';
+import { AuthService } from '../../../services/auth.service';
+import { Module } from '../../../models/module.model';
+import { TranslatePipe } from '../../../pipes/translate.pipe';
+import { SearchComponent } from '../../search/search.component';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, TranslatePipe, SearchComponent],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
 })
 export class SidebarComponent implements OnInit {
-  private readonly projectService = inject(ProjectService);
-  private readonly labelService = inject(LabelService);
+  private readonly moduleService = inject(ModuleService);
+  readonly authService = inject(AuthService);
+  modules = signal<Module[]>([]);
+  modulesExpanded = signal(true);
+  showSearch = signal(false);
 
-  projects = signal<Project[]>([]);
-  labels = signal<Label[]>([]);
-  projectsExpanded = signal(true);
-  labelsExpanded = signal(true);
-
-  addProjectClicked = output<void>();
-  addLabelClicked = output<void>();
+  addModuleClicked = output<void>();
 
   ngOnInit(): void {
-    this.loadProjects();
-    this.loadLabels();
+    this.loadModules();
   }
 
-  loadProjects(): void {
-    this.projectService.getAll().subscribe({
-      next: (projects) => this.projects.set(projects),
-      error: () => this.projects.set([]),
+  loadModules(): void {
+    this.moduleService.getAll().subscribe({
+      next: (modules) => this.modules.set(modules),
+      error: () => this.modules.set([]),
     });
   }
 
-  loadLabels(): void {
-    this.labelService.getAll().subscribe({
-      next: (labels) => this.labels.set(labels),
-      error: () => this.labels.set([]),
-    });
+  toggleModules(): void {
+    this.modulesExpanded.update((v) => !v);
   }
 
-  toggleProjects(): void {
-    this.projectsExpanded.update((v) => !v);
-  }
-
-  toggleLabels(): void {
-    this.labelsExpanded.update((v) => !v);
-  }
-
-  onAddProject(event: Event): void {
+  onAddModule(event: Event): void {
     event.stopPropagation();
-    this.addProjectClicked.emit();
+    this.addModuleClicked.emit();
   }
 
-  onAddLabel(event: Event): void {
-    event.stopPropagation();
-    this.addLabelClicked.emit();
+  toggleSearch(): void {
+    this.showSearch.update((v) => !v);
+  }
+
+  onLogout(): void {
+    this.authService.logout();
   }
 }

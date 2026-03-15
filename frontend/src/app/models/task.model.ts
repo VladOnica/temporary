@@ -8,11 +8,13 @@ export interface Task {
   priority: number; // 1=urgent, 2=high, 3=medium, 4=none
   dueDate: string | null;
   position: number;
-  projectId: number | null;
-  projectName: string | null;
+  moduleId: number | null;
+  moduleName: string | null;
   sectionId: number | null;
   sectionName: string | null;
   labels: Label[];
+  recurrenceType: string;
+  recurrenceInterval: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -24,9 +26,11 @@ export interface CreateTaskRequest {
   priority?: number;
   dueDate?: string | null;
   position?: number;
-  projectId?: number | null;
+  moduleId?: number | null;
   sectionId?: number | null;
   labelIds?: number[];
+  recurrenceType?: string;
+  recurrenceInterval?: number;
 }
 
 export interface UpdateTaskRequest {
@@ -37,7 +41,9 @@ export interface UpdateTaskRequest {
   priority?: number;
   dueDate?: string | null;
   position?: number;
-  projectId?: number | null;
+  moduleId?: number | null;
   sectionId?: number | null;
   labelIds?: number[];
+  recurrenceType?: string;
+  recurrenceInterval?: number;
 }

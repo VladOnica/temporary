@@ -16,8 +16,8 @@ export class SectionService {
     return this.http.get<Section>(`${this.baseUrl}/${id}`);
   }
 
-  getByProject(projectId: number): Observable<Section[]> {
-    return this.http.get<Section[]>(`/api/projects/${projectId}/sections`);
+  getByModule(moduleId: number): Observable<Section[]> {
+    return this.http.get<Section[]>(`/api/modules/${moduleId}/sections`);
   }
 
   getInbox(): Observable<Section[]> {

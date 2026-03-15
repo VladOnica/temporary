@@ -1,0 +1,81 @@
+<div class="page">
+  <div class="page-header">
+    <div class="page-title-row">
+      <h1 class="page-title">
+        <svg class="page-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        {{ 'activity.title' | t }}
+      </h1>
+    </div>
+  </div>
+
+  <div class="page-content">
+    @if (activities().length === 0) {
+      <div class="empty-state">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <p class="empty-text">{{ 'activity.no_activity' | t }}</p>
+      </div>
+    } @else {
+      <div class="activity-timeline">
+        @for (item of activities(); track item.id) {
+          <div class="activity-item" [class]="'activity-item action-' + item.action.toLowerCase()">
+            <div class="activity-icon-wrapper">
+              @switch (item.action) {
+                @case ('CREATED') {
+                  <svg class="activity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                }
+                @case ('UPDATED') {
+                  <svg class="activity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 3a2.828 2.828 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                  </svg>
+                }
+                @case ('COMPLETED') {
+                  <svg class="activity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                }
+                @case ('UNCOMPLETED') {
+                  <svg class="activity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 102.13-9.36L1 10"></path>
+                  </svg>
+                }
+                @case ('DELETED') {
+                  <svg class="activity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+                  </svg>
+                }
+              }
+            </div>
+            <div class="activity-content">
+              <div class="activity-description">
+                <span class="activity-action">{{ getActionKey(item.action) | t }}</span>
+                <span class="activity-entity-type">{{ getEntityKey(item.entityType) | t }}</span>
+                <span class="activity-entity-title">"{{ item.entityTitle }}"</span>
+              </div>
+              @if (item.details) {
+                <div class="activity-details">{{ item.details }}</div>
+              }
+              <div class="activity-time">
+                @if (isJustNow(item.createdAt)) {
+                  {{ 'activity.just_now' | t }}
+                } @else {
+                  {{ getRelativeTimeValue(item.createdAt) }} {{ getRelativeTimeUnit(item.createdAt) | t }}
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

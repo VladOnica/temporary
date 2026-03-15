@@ -1,0 +1,73 @@
+<div class="search-overlay" (click)="onOverlayClick($event)" (keydown)="onKeydown($event)">
+  <div class="search-modal">
+    <div class="search-header">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        #searchInput
+        type="text"
+        class="search-input"
+        [placeholder]="'search.placeholder' | t"
+        [value]="query()"
+        (input)="onQueryChange($any($event.target).value)"
+        (keydown)="onKeydown($event)"
+      />
+      <button class="close-btn" (click)="close()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="search-body">
+      @if (isLoading()) {
+        <div class="search-status">
+          <div class="loading-spinner"></div>
+        </div>
+      } @else if (hasSearched() && results().length === 0) {
+        <div class="search-status">
+          <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <p class="status-text">{{ 'search.no_results' | t }}</p>
+        </div>
+      } @else if (results().length > 0) {
+        <div class="results-header">
+          <span class="results-count">{{ results().length }} {{ 'search.results_count' | t }}</span>
+        </div>
+        <div class="results-list">
+          @for (task of results(); track task.id) {
+            <app-task-item
+              [task]="task"
+              (updated)="onTaskUpdated()"
+              (deleted)="onTaskDeleted()"
+              (editRequested)="onEditTask($event)"
+            />
+          }
+        </div>
+      } @else {
+        <div class="search-status">
+          <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <p class="status-text">{{ 'search.placeholder' | t }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+@if (showTaskForm()) {
+  <app-task-form
+    [task]="editingTask()"
+    [defaultModuleId]="null"
+    [defaultSectionId]="null"
+    (saved)="onTaskSaved()"
+    (cancelled)="showTaskForm.set(false)"
+  />
+}

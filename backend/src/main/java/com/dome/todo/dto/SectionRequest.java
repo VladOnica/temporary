@@ -15,7 +15,7 @@ public class SectionRequest {
     @Size(max = 255, message = "Section name must be at most 255 characters")
     private String name;
 
-    private Long projectId;
+    private Long moduleId;
 
     private Integer position;
 }
