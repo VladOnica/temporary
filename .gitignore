@@ -9,7 +9,7 @@ replay_pid*
 
 # ===== Node / Angular =====
 frontend/node_modules/
-node_modules
+node_modules/
 node_modules/
 frontend/dist/
 frontend/.angular/
@@ -58,6 +58,7 @@ postgres_data/
 .env.local
 .env.*.local
 *.env
+backend/src/main/resources/application.yml
 
 # ===== Logs =====
 *.log
