@@ -2,16 +2,19 @@ import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { DashboardService } from '../../services/dashboard.service';
 import { Dashboard } from '../../models/dashboard.model';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { TranslateService } from '../../services/translate.service';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, DecimalPipe],
+  imports: [CommonModule, DecimalPipe, TranslatePipe],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent implements OnInit {
   private readonly dashboardService = inject(DashboardService);
+  private readonly translate = inject(TranslateService);
 
   data = signal<Dashboard>({
     totalTasks: 0,
@@ -39,13 +42,14 @@ export class DashboardComponent implements OnInit {
   });
 
   priorityEntries = computed(() => {
+    this.translate.version();
     const p = this.data().tasksByPriority;
     const total = (p.urgent || 0) + (p.high || 0) + (p.medium || 0) + (p.none || 0);
     return [
-      { key: 'urgent', label: 'Urgent', count: p.urgent || 0, percent: total > 0 ? ((p.urgent || 0) / total) * 100 : 0 },
-      { key: 'high', label: 'High', count: p.high || 0, percent: total > 0 ? ((p.high || 0) / total) * 100 : 0 },
-      { key: 'medium', label: 'Medium', count: p.medium || 0, percent: total > 0 ? ((p.medium || 0) / total) * 100 : 0 },
-      { key: 'none', label: 'None', count: p.none || 0, percent: total > 0 ? ((p.none || 0) / total) * 100 : 0 },
+      { key: 'urgent', label: this.translate.get('priority.urgent'), count: p.urgent || 0, percent: total > 0 ? ((p.urgent || 0) / total) * 100 : 0 },
+      { key: 'high', label: this.translate.get('priority.high'), count: p.high || 0, percent: total > 0 ? ((p.high || 0) / total) * 100 : 0 },
+      { key: 'medium', label: this.translate.get('priority.medium'), count: p.medium || 0, percent: total > 0 ? ((p.medium || 0) / total) * 100 : 0 },
+      { key: 'none', label: this.translate.get('priority.none'), count: p.none || 0, percent: total > 0 ? ((p.none || 0) / total) * 100 : 0 },
     ];
   });
 

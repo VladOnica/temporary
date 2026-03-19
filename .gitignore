@@ -63,3 +63,7 @@ backend/src/main/resources/application.yml
 # ===== Logs =====
 *.log
 logs/
+
+# ===== Docs =====
+docs
+

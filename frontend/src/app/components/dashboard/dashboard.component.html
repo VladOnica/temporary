@@ -7,14 +7,14 @@
         <rect x="14" y="12" width="7" height="9" rx="1"></rect>
         <rect x="3" y="16" width="7" height="5" rx="1"></rect>
       </svg>
-      Dashboard
+      {{ 'dashboard.title' | t }}
     </h1>
   </div>
 
   @if (loading()) {
     <div class="loading-state">
       <div class="loading-spinner"></div>
-      <span>Loading analytics...</span>
+      <span>{{ 'dashboard.loading' | t }}</span>
     </div>
   } @else {
     <!-- Stats cards row -->
@@ -28,7 +28,7 @@
         </div>
         <div class="stat-info">
           <div class="stat-value">{{ data().totalTasks }}</div>
-          <div class="stat-label">Total Tasks</div>
+          <div class="stat-label">{{ 'dashboard.total_tasks' | t }}</div>
         </div>
       </div>
       <div class="stat-card completed">
@@ -39,7 +39,7 @@
         </div>
         <div class="stat-info">
           <div class="stat-value">{{ data().completedTasks }}</div>
-          <div class="stat-label">Completed</div>
+          <div class="stat-label">{{ 'dashboard.completed' | t }}</div>
         </div>
       </div>
       <div class="stat-card active">
@@ -51,7 +51,7 @@
         </div>
         <div class="stat-info">
           <div class="stat-value">{{ data().activeTasks }}</div>
-          <div class="stat-label">Active</div>
+          <div class="stat-label">{{ 'dashboard.active' | t }}</div>
         </div>
       </div>
       <div class="stat-card overdue">
@@ -64,7 +64,7 @@
         </div>
         <div class="stat-info">
           <div class="stat-value">{{ data().overdueTasks }}</div>
-          <div class="stat-label">Overdue</div>
+          <div class="stat-label">{{ 'dashboard.overdue' | t }}</div>
         </div>
       </div>
       <div class="stat-card today">
@@ -81,7 +81,7 @@
         </div>
         <div class="stat-info">
           <div class="stat-value">{{ data().todayTasks }}</div>
-          <div class="stat-label">Due Today</div>
+          <div class="stat-label">{{ 'dashboard.due_today' | t }}</div>
         </div>
       </div>
       <div class="stat-card upcoming">
@@ -95,7 +95,7 @@
         </div>
         <div class="stat-info">
           <div class="stat-value">{{ data().upcomingTasks }}</div>
-          <div class="stat-label">Next 7 Days</div>
+          <div class="stat-label">{{ 'dashboard.next_7_days' | t }}</div>
         </div>
       </div>
     </div>
@@ -103,7 +103,7 @@
     <!-- Metrics row -->
     <div class="metrics-row">
       <div class="metric-card">
-        <div class="metric-title">Completion Rate</div>
+        <div class="metric-title">{{ 'dashboard.completion_rate' | t }}</div>
         <div class="progress-ring">
           <svg viewBox="0 0 120 120">
             <circle cx="60" cy="60" r="52" class="ring-bg" />
@@ -116,7 +116,7 @@
       </div>
 
       <div class="metric-card">
-        <div class="metric-title">Streaks</div>
+        <div class="metric-title">{{ 'dashboard.streaks' | t }}</div>
         <div class="streak-container">
           <div class="streak-current">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -124,7 +124,7 @@
             </svg>
             <div class="streak-info">
               <div class="streak-value">{{ data().currentStreak }}</div>
-              <div class="streak-label">Current streak (days)</div>
+              <div class="streak-label">{{ 'dashboard.current_streak' | t }}</div>
             </div>
           </div>
           <div class="streak-best">
@@ -133,14 +133,14 @@
             </svg>
             <div class="streak-info">
               <div class="streak-value">{{ data().bestStreak }}</div>
-              <div class="streak-label">Best streak (days)</div>
+              <div class="streak-label">{{ 'dashboard.best_streak' | t }}</div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="metric-card">
-        <div class="metric-title">Priority Breakdown</div>
+        <div class="metric-title">{{ 'dashboard.priority_breakdown' | t }}</div>
         <div class="priority-bars">
           @for (p of priorityEntries(); track p.key) {
             <div class="priority-row">
@@ -157,7 +157,7 @@
 
     <!-- Completion history chart -->
     <div class="chart-card">
-      <h3 class="chart-title">Last 30 Days Activity</h3>
+      <h3 class="chart-title">{{ 'dashboard.last_30_days' | t }}</h3>
       <div class="bar-chart">
         @for (day of data().completionHistory; track day.date) {
           <div class="bar-group" [title]="day.date + ': ' + day.completed + ' completed, ' + day.created + ' created'">
@@ -169,15 +169,15 @@
         }
       </div>
       <div class="chart-legend">
-        <span class="legend-item"><span class="legend-dot completed"></span> Completed</span>
-        <span class="legend-item"><span class="legend-dot created"></span> Created</span>
+        <span class="legend-item"><span class="legend-dot completed"></span> {{ 'dashboard.legend_completed' | t }}</span>
+        <span class="legend-item"><span class="legend-dot created"></span> {{ 'dashboard.legend_created' | t }}</span>
       </div>
     </div>
 
     <!-- Tasks by module -->
     @if (data().tasksByModule.length > 0) {
       <div class="modules-card">
-        <h3 class="chart-title">Tasks by Module</h3>
+        <h3 class="chart-title">{{ 'dashboard.tasks_by_module' | t }}</h3>
         <div class="module-list">
           @for (m of data().tasksByModule; track m.name) {
             <div class="module-row">

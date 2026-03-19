@@ -184,6 +184,28 @@
     "logout": "Deconectare",
     "login_error": "Email sau parolă incorectă"
   },
+  "dashboard": {
+    "title": "Dashboard",
+    "loading": "Se încarcă analizele...",
+    "total_tasks": "Total Sarcini",
+    "completed": "Finalizate",
+    "active": "Active",
+    "overdue": "Întârziate",
+    "due_today": "Scadente Azi",
+    "next_7_days": "Următoarele 7 Zile",
+    "completion_rate": "Rata de Finalizare",
+    "streaks": "Serii",
+    "current_streak": "Serie curentă (zile)",
+    "best_streak": "Cea mai bună serie (zile)",
+    "priority_breakdown": "Distribuție pe Priorități",
+    "last_30_days": "Activitatea din Ultimele 30 de Zile",
+    "tasks_by_module": "Sarcini pe Module",
+    "legend_completed": "Finalizate",
+    "legend_created": "Create"
+  },
+  "gantt": {
+    "title": "Gantt"
+  },
   "common": {
     "send": "Trimite",
     "close": "Închide",

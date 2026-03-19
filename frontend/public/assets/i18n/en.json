@@ -184,6 +184,28 @@
     "logout": "Logout",
     "login_error": "Invalid email or password"
   },
+  "dashboard": {
+    "title": "Dashboard",
+    "loading": "Loading analytics...",
+    "total_tasks": "Total Tasks",
+    "completed": "Completed",
+    "active": "Active",
+    "overdue": "Overdue",
+    "due_today": "Due Today",
+    "next_7_days": "Next 7 Days",
+    "completion_rate": "Completion Rate",
+    "streaks": "Streaks",
+    "current_streak": "Current streak (days)",
+    "best_streak": "Best streak (days)",
+    "priority_breakdown": "Priority Breakdown",
+    "last_30_days": "Last 30 Days Activity",
+    "tasks_by_module": "Tasks by Module",
+    "legend_completed": "Completed",
+    "legend_created": "Created"
+  },
+  "gantt": {
+    "title": "Gantt"
+  },
   "common": {
     "send": "Send",
     "close": "Close",
