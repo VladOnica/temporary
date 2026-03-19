@@ -33,7 +33,7 @@ test.describe('Settings', () => {
     await page.waitForLoadState('networkidle');
 
     // All sections should be present
-    await expect(page.locator('.settings-section')).toHaveCount(4);
+    await expect(page.locator('.settings-section')).toHaveCount(5);
   });
 
   test('should switch language to Romanian', async ({ page }) => {

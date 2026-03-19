@@ -28,12 +28,12 @@ test.describe('Filters & Sorting', () => {
     // Filter panel should be hidden
     await expect(page.locator('.filter-panel')).not.toBeVisible();
 
-    // Click filter button
-    await page.click('.filter-toggle-btn');
+    // Click filter button (second .filter-toggle-btn; first is "Select")
+    await page.locator('.filter-toggle-btn').nth(1).click();
     await expect(page.locator('.filter-panel')).toBeVisible();
 
     // Click again to hide
-    await page.click('.filter-toggle-btn');
+    await page.locator('.filter-toggle-btn').nth(1).click();
     await expect(page.locator('.filter-panel')).not.toBeVisible();
   });
 
@@ -50,7 +50,7 @@ test.describe('Filters & Sorting', () => {
     await page.waitForLoadState('networkidle');
 
     // Open filters
-    await page.click('.filter-toggle-btn');
+    await page.locator('.filter-toggle-btn').nth(1).click();
     await page.waitForTimeout(500);
 
     // Click "Active" filter - 2nd chip in first filter-group (All, Active, Completed)
@@ -74,7 +74,7 @@ test.describe('Filters & Sorting', () => {
     await page.goto('/inbox');
     await page.waitForLoadState('networkidle');
 
-    await page.click('.filter-toggle-btn');
+    await page.locator('.filter-toggle-btn').nth(1).click();
     await page.waitForTimeout(500);
 
     // Click "Completed" filter - 3rd chip in first filter-group
@@ -94,7 +94,7 @@ test.describe('Filters & Sorting', () => {
     await page.goto('/inbox');
     await page.waitForLoadState('networkidle');
 
-    await page.click('.filter-toggle-btn');
+    await page.locator('.filter-toggle-btn').nth(1).click();
     await page.waitForTimeout(500);
 
     // Filter by Urgent
@@ -114,7 +114,7 @@ test.describe('Filters & Sorting', () => {
     await page.goto('/inbox');
     await page.waitForLoadState('networkidle');
 
-    await page.click('.filter-toggle-btn');
+    await page.locator('.filter-toggle-btn').nth(1).click();
     await page.waitForTimeout(500);
 
     // Sort by title - 3rd chip in 3rd filter-group
@@ -144,7 +144,7 @@ test.describe('Filters & Sorting', () => {
     await page.goto('/inbox');
     await page.waitForLoadState('networkidle');
 
-    await page.click('.filter-toggle-btn');
+    await page.locator('.filter-toggle-btn').nth(1).click();
     await page.waitForTimeout(500);
 
     // Sort by title
@@ -186,7 +186,7 @@ test.describe('Filters & Sorting', () => {
     await page.goto('/inbox');
     await page.waitForLoadState('networkidle');
 
-    await page.click('.filter-toggle-btn');
+    await page.locator('.filter-toggle-btn').nth(1).click();
     await page.waitForTimeout(500);
     await page.click('.filter-chip.priority-1');
     await page.waitForTimeout(1000);
@@ -212,7 +212,7 @@ test.describe('Filters & Sorting', () => {
     // No badge initially
     await expect(page.locator('.filter-badge')).not.toBeVisible();
 
-    await page.click('.filter-toggle-btn');
+    await page.locator('.filter-toggle-btn').nth(1).click();
     await page.waitForTimeout(500);
     await page.click('.filter-chip.priority-1');
     await page.waitForTimeout(500);

@@ -1,7 +1,9 @@
-import { Component, input, output, inject } from '@angular/core';
+import { Component, input, output, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Task } from '../../../models/task.model';
 import { TaskService } from '../../../services/task.service';
+import { ToastService } from '../../../services/toast.service';
+import { EmailService } from '../../../services/email.service';
 
 @Component({
   selector: 'app-task-item',
@@ -12,11 +14,27 @@ import { TaskService } from '../../../services/task.service';
 })
 export class TaskItemComponent {
   private readonly taskService = inject(TaskService);
+  private readonly toastService = inject(ToastService);
+  private readonly emailService = inject(EmailService);
+
+  showReminderInput = signal(false);
+  reminderEmail = '';
 
   task = input.required<Task>();
+  selectable = input(false);
+  selected = input(false);
   updated = output<Task>();
   deleted = output<number>();
   editRequested = output<Task>();
+  selectedChange = output<boolean>();
+
+  onSelectToggle(): void {
+    this.selectedChange.emit(!this.selected());
+  }
+
+  get completedSubtasksCount(): number {
+    return this.task().subtasks?.filter(s => s.completed).length ?? 0;
+  }
 
   get priorityClass(): string {
     const p = this.task().priority;
@@ -91,8 +109,19 @@ export class TaskItemComponent {
   }
 
   toggleCompleted(): void {
+    const wasCompleted = this.task().completed;
     this.taskService.toggle(this.task().id).subscribe({
-      next: (updated) => this.updated.emit(updated),
+      next: (updated) => {
+        this.updated.emit(updated);
+        this.toastService.show(
+          wasCompleted ? 'Task reopened' : 'Task completed',
+          () => {
+            this.taskService.toggle(this.task().id).subscribe({
+              next: (reverted) => this.updated.emit(reverted),
+            });
+          }
+        );
+      },
     });
   }
 
@@ -100,9 +129,45 @@ export class TaskItemComponent {
     this.editRequested.emit(this.task());
   }
 
+  toggleReminderInput(): void {
+    this.showReminderInput.update(v => !v);
+  }
+
+  sendReminder(): void {
+    if (!this.reminderEmail.trim()) return;
+    this.emailService.sendReminder(this.task().id, this.reminderEmail.trim()).subscribe({
+      next: () => {
+        this.toastService.show('Reminder email sent');
+        this.showReminderInput.set(false);
+        this.reminderEmail = '';
+      },
+      error: () => {
+        this.toastService.show('Failed to send reminder');
+      },
+    });
+  }
+
   onDelete(): void {
-    this.taskService.delete(this.task().id).subscribe({
-      next: () => this.deleted.emit(this.task().id),
+    const taskSnapshot = this.task();
+    this.taskService.delete(taskSnapshot.id).subscribe({
+      next: () => {
+        this.deleted.emit(taskSnapshot.id);
+        this.toastService.show('Task deleted', () => {
+          this.taskService.create({
+            title: taskSnapshot.title,
+            description: taskSnapshot.description,
+            priority: taskSnapshot.priority,
+            dueDate: taskSnapshot.dueDate,
+            moduleId: taskSnapshot.moduleId,
+            sectionId: taskSnapshot.sectionId,
+            labelIds: taskSnapshot.labels?.map(l => l.id) ?? [],
+            recurrenceType: taskSnapshot.recurrenceType,
+            recurrenceInterval: taskSnapshot.recurrenceInterval,
+          }).subscribe({
+            next: (restored) => this.updated.emit(restored),
+          });
+        });
+      },
     });
   }
 }

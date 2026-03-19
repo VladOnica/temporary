@@ -1,0 +1,196 @@
+<div class="dashboard-page">
+  <div class="page-header">
+    <h1 class="page-title">
+      <svg class="page-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+        <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+        <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+        <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+      </svg>
+      Dashboard
+    </h1>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="loading-spinner"></div>
+      <span>Loading analytics...</span>
+    </div>
+  } @else {
+    <!-- Stats cards row -->
+    <div class="stats-grid">
+      <div class="stat-card total">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ data().totalTasks }}</div>
+          <div class="stat-label">Total Tasks</div>
+        </div>
+      </div>
+      <div class="stat-card completed">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ data().completedTasks }}</div>
+          <div class="stat-label">Completed</div>
+        </div>
+      </div>
+      <div class="stat-card active">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ data().activeTasks }}</div>
+          <div class="stat-label">Active</div>
+        </div>
+      </div>
+      <div class="stat-card overdue">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ data().overdueTasks }}</div>
+          <div class="stat-label">Overdue</div>
+        </div>
+      </div>
+      <div class="stat-card today">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ data().todayTasks }}</div>
+          <div class="stat-label">Due Today</div>
+        </div>
+      </div>
+      <div class="stat-card upcoming">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ data().upcomingTasks }}</div>
+          <div class="stat-label">Next 7 Days</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Metrics row -->
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-title">Completion Rate</div>
+        <div class="progress-ring">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" class="ring-bg" />
+            <circle cx="60" cy="60" r="52" class="ring-progress"
+              [style.stroke-dasharray]="circumference"
+              [style.stroke-dashoffset]="progressOffset()" />
+          </svg>
+          <div class="ring-value">{{ data().completionRate | number:'1.0-0' }}%</div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-title">Streaks</div>
+        <div class="streak-container">
+          <div class="streak-current">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <div class="streak-info">
+              <div class="streak-value">{{ data().currentStreak }}</div>
+              <div class="streak-label">Current streak (days)</div>
+            </div>
+          </div>
+          <div class="streak-best">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <div class="streak-info">
+              <div class="streak-value">{{ data().bestStreak }}</div>
+              <div class="streak-label">Best streak (days)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-title">Priority Breakdown</div>
+        <div class="priority-bars">
+          @for (p of priorityEntries(); track p.key) {
+            <div class="priority-row">
+              <span class="priority-label" [class]="'p-' + p.key">{{ p.label }}</span>
+              <div class="priority-bar-bg">
+                <div class="priority-bar-fill" [class]="'fill-' + p.key" [style.width.%]="p.percent"></div>
+              </div>
+              <span class="priority-count">{{ p.count }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Completion history chart -->
+    <div class="chart-card">
+      <h3 class="chart-title">Last 30 Days Activity</h3>
+      <div class="bar-chart">
+        @for (day of data().completionHistory; track day.date) {
+          <div class="bar-group" [title]="day.date + ': ' + day.completed + ' completed, ' + day.created + ' created'">
+            <div class="bar-stack">
+              <div class="bar completed-bar" [style.height.px]="day.completed * barScale()"></div>
+              <div class="bar created-bar" [style.height.px]="day.created * barScale()"></div>
+            </div>
+          </div>
+        }
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-dot completed"></span> Completed</span>
+        <span class="legend-item"><span class="legend-dot created"></span> Created</span>
+      </div>
+    </div>
+
+    <!-- Tasks by module -->
+    @if (data().tasksByModule.length > 0) {
+      <div class="modules-card">
+        <h3 class="chart-title">Tasks by Module</h3>
+        <div class="module-list">
+          @for (m of data().tasksByModule; track m.name) {
+            <div class="module-row">
+              <span class="module-dot" [style.background-color]="m.color"></span>
+              <span class="module-name">{{ m.name }}</span>
+              <div class="module-bar-bg">
+                <div class="module-bar-fill" [style.width.%]="m.total > 0 ? (m.completed / m.total * 100) : 0" [style.background-color]="m.color"></div>
+              </div>
+              <span class="module-count">{{ m.completed }}/{{ m.total }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>

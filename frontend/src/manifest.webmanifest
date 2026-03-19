@@ -1,0 +1,16 @@
+{
+  "name": "Dome - Task Manager",
+  "short_name": "Dome",
+  "theme_color": "#6C5CE7",
+  "background_color": "#f8f9fa",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

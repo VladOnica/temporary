@@ -4,9 +4,12 @@
     @for (task of unsectionedTasks; track task.id) {
       <app-task-item
         [task]="task"
+        [selectable]="selectionMode()"
+        [selected]="selectedIds().has(task.id)"
         (updated)="onTaskUpdated($event)"
         (deleted)="onTaskDeleted($event)"
         (editRequested)="onEditTask($event)"
+        (selectedChange)="onTaskSelected(task.id)"
       />
     }
     <button class="add-task-btn" (click)="onAddTaskToSection(null)">
@@ -33,9 +36,12 @@
           @for (task of getTasksForSection(section.id); track task.id) {
             <app-task-item
               [task]="task"
-                    (updated)="onTaskUpdated($event)"
+              [selectable]="selectionMode()"
+              [selected]="selectedIds().has(task.id)"
+              (updated)="onTaskUpdated($event)"
               (deleted)="onTaskDeleted($event)"
               (editRequested)="onEditTask($event)"
+              (selectedChange)="onTaskSelected(task.id)"
             />
           }
           <button class="add-task-btn" (click)="onAddTaskToSection(section.id)">

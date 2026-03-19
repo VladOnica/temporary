@@ -9,6 +9,12 @@ RUN mvn dependency:go-offline -B
 
 # Copy source code and build
 COPY src ./src
+
+# If application.yml is missing (gitignored), use the example template
+RUN if [ ! -f src/main/resources/application.yml ]; then \
+      cp src/main/resources/application.yml.example src/main/resources/application.yml; \
+    fi
+
 RUN mvn clean package -DskipTests -B
 
 # Stage 2: Run the application

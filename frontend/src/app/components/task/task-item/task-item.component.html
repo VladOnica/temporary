@@ -1,4 +1,7 @@
-<div class="task-item" [class.completed]="task().completed">
+<div class="task-item" [class.completed]="task().completed" [class.selected-item]="selected()">
+  @if (selectable()) {
+    <input type="checkbox" class="select-checkbox" [checked]="selected()" (change)="onSelectToggle()" />
+  }
   <button
     class="checkbox"
     [class]="priorityClass"
@@ -39,10 +42,35 @@
           {{ recurrenceLabel }}
         </span>
       }
+      @if (task().subtasks && task().subtasks.length > 0) {
+        <span class="subtask-count">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          {{ completedSubtasksCount }}/{{ task().subtasks.length }}
+        </span>
+      }
+      @if (task().attachments && task().attachments.length > 0) {
+        <span class="attachment-count">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"></path>
+          </svg>
+          {{ task().attachments.length }}
+        </span>
+      }
+      @for (label of task().labels; track label.id) {
+        <span class="task-label" [style.background-color]="label.color + '22'" [style.color]="label.color" [style.border-color]="label.color + '44'">
+          {{ label.name }}
+        </span>
+      }
     </div>
   </div>
 
   <div class="task-actions">
+    <button class="action-btn" (click)="toggleReminderInput()" title="Send reminder email">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+        <polyline points="22,6 12,13 2,6"></polyline>
+      </svg>
+    </button>
     <button class="action-btn" (click)="onEdit()" title="Edit task">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
@@ -57,3 +85,19 @@
     </button>
   </div>
 </div>
+@if (showReminderInput()) {
+  <div class="reminder-row">
+    <input
+      type="email"
+      class="reminder-email-input"
+      placeholder="Email address for reminder"
+      [value]="reminderEmail"
+      (input)="reminderEmail = $any($event.target).value"
+      (keydown.enter)="sendReminder()"
+    />
+    <button class="reminder-send-btn" (click)="sendReminder()" [disabled]="!reminderEmail.trim()">Send</button>
+    <button class="reminder-cancel-btn" (click)="toggleReminderInput()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+}

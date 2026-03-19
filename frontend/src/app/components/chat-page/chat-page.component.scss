@@ -327,6 +327,47 @@
   }
 }
 
+// ===== Task Updated Card =====
+.task-card-updated {
+  border-color: #f59e0b;
+}
+
+.task-card-header.updated {
+  color: #f59e0b;
+}
+
+// ===== Task Deleted Card =====
+.task-card-deleted {
+  border-color: #ef4444;
+}
+
+.task-card-header.deleted {
+  color: #ef4444;
+}
+
+// ===== Priority Badges =====
+.task-card-priority {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-top: 4px;
+
+  &.priority-urgent {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+  }
+  &.priority-high {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+  }
+  &.priority-medium {
+    background: rgba(59, 130, 246, 0.1);
+    color: #3b82f6;
+  }
+}
+
 // ===== Typing Indicator =====
 .typing {
   display: flex;

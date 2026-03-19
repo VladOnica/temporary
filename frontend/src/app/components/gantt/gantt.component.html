@@ -1,0 +1,111 @@
+<div class="gantt-page">
+  <div class="page-header">
+    <h1 class="page-title">
+      <svg class="page-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="15" y2="12"></line>
+        <line x1="3" y1="18" x2="18" y2="18"></line>
+      </svg>
+      Gantt
+    </h1>
+    <div class="gantt-controls">
+      <button class="control-btn" (click)="scrollToToday()">Today</button>
+      <div class="scale-toggle">
+        <button [class.active]="scale() === 'day'" (click)="setScale('day')">Day</button>
+        <button [class.active]="scale() === 'week'" (click)="setScale('week')">Week</button>
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="loading-spinner"></div>
+      <span>Loading tasks...</span>
+    </div>
+  } @else {
+    <div class="gantt-container" #ganttContainer>
+      <!-- Timeline header: months -->
+      <div class="gantt-timeline month-row">
+        <div class="gantt-sidebar-header">Task</div>
+        <div class="gantt-dates">
+          @for (month of months(); track month.label) {
+            <div class="month-header" [style.width.px]="month.width">{{ month.label }}</div>
+          }
+        </div>
+      </div>
+
+      <!-- Timeline header: days -->
+      <div class="gantt-timeline day-row">
+        <div class="gantt-sidebar-header"></div>
+        <div class="gantt-dates">
+          @for (day of days(); track $index) {
+            <div
+              class="day-header"
+              [class.today]="day.isToday"
+              [class.weekend]="day.isWeekend"
+              [style.width.px]="cellWidth()"
+            >
+              {{ day.label }}
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Task rows -->
+      <div class="gantt-body">
+        @for (row of taskRows(); track row.task.id) {
+          <div class="gantt-row">
+            <div class="gantt-task-name" [class.completed]="row.task.completed">
+              <span class="priority-dot" [class]="getPriorityClass(row.task.priority)"></span>
+              <span class="task-title-text">{{ row.task.title }}</span>
+              @if (row.task.moduleName) {
+                <span class="task-module-tag">{{ row.task.moduleName }}</span>
+              }
+            </div>
+            <div class="gantt-bars">
+              <!-- Today line -->
+              <div class="today-line" [style.left.px]="todayOffset()"></div>
+              <!-- Weekend columns -->
+              @for (day of days(); track $index) {
+                @if (day.isWeekend) {
+                  <div class="weekend-bg" [style.left.px]="$index * cellWidth()" [style.width.px]="cellWidth()"></div>
+                }
+              }
+              <!-- Task bar -->
+              @if (row.startOffset !== null) {
+                <div
+                  class="gantt-bar"
+                  [class]="getPriorityClass(row.task.priority)"
+                  [class.completed]="row.task.completed"
+                  [style.left.px]="row.startOffset"
+                  [style.width.px]="row.barWidth"
+                  [title]="row.task.title + (row.task.dueDate ? ' - Due: ' + row.task.dueDate : '')"
+                ></div>
+              }
+            </div>
+          </div>
+        }
+        @if (taskRows().length === 0) {
+          <div class="gantt-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>No tasks found</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="gantt-legend">
+      <span class="legend-item"><span class="legend-bar priority-urgent"></span> Urgent</span>
+      <span class="legend-item"><span class="legend-bar priority-high"></span> High</span>
+      <span class="legend-item"><span class="legend-bar priority-medium"></span> Medium</span>
+      <span class="legend-item"><span class="legend-bar priority-none"></span> None</span>
+      <span class="legend-item"><span class="legend-bar completed"></span> Completed</span>
+    </div>
+  }
+</div>

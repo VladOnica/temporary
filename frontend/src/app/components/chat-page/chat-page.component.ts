@@ -9,16 +9,19 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChatService, ChatMessage } from '../../services/chat.service';
+import { TranslateService } from '../../services/translate.service';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 
 @Component({
   selector: 'app-chat-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './chat-page.component.html',
   styleUrl: './chat-page.component.scss',
 })
 export class ChatPageComponent implements AfterViewChecked {
   private readonly chatService = inject(ChatService);
+  readonly t = inject(TranslateService);
 
   @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
   @ViewChild('messageInput') private messageInput!: ElementRef;
@@ -94,6 +97,9 @@ export class ChatPageComponent implements AfterViewChecked {
           role: 'assistant',
           content: response.message,
           createdTask: response.createdTask,
+          createdTasks: response.createdTasks,
+          updatedTasks: response.updatedTasks,
+          deletedTaskIds: response.deletedTaskIds,
           timestamp: new Date(),
         };
         this.messages.update((msgs) => [...msgs, assistantMsg]);
@@ -149,6 +155,24 @@ export class ChatPageComponent implements AfterViewChecked {
       return `${dateStr} at ${timeStr}`;
     }
     return dateStr;
+  }
+
+  getPriorityLabel(priority: number): string {
+    switch (priority) {
+      case 1: return 'Urgent';
+      case 2: return 'High';
+      case 3: return 'Medium';
+      default: return '';
+    }
+  }
+
+  getPriorityClass(priority: number): string {
+    switch (priority) {
+      case 1: return 'priority-urgent';
+      case 2: return 'priority-high';
+      case 3: return 'priority-medium';
+      default: return '';
+    }
   }
 
   private scrollToBottom(): void {

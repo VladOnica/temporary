@@ -4,6 +4,7 @@ import com.dome.todo.entity.Task;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 @Getter
@@ -25,6 +26,8 @@ public class TaskResponse {
     private Long sectionId;
     private String sectionName;
     private List<LabelResponse> labels;
+    private List<SubtaskResponse> subtasks;
+    private List<AttachmentResponse> attachments;
     private String recurrenceType;
     private Integer recurrenceInterval;
     private LocalDateTime createdAt;
@@ -45,6 +48,12 @@ public class TaskResponse {
                 .sectionName(task.getSection() != null ? task.getSection().getName() : null)
                 .labels(task.getLabels() != null
                         ? task.getLabels().stream().map(LabelResponse::fromEntity).toList()
+                        : List.of())
+                .subtasks(task.getSubtasks() != null
+                        ? task.getSubtasks().stream().map(SubtaskResponse::fromEntity).toList()
+                        : List.of())
+                .attachments(task.getAttachments() != null
+                        ? task.getAttachments().stream().map(AttachmentResponse::fromEntity).toList()
                         : List.of())
                 .recurrenceType(task.getRecurrenceType() != null ? task.getRecurrenceType().name() : "NONE")
                 .recurrenceInterval(task.getRecurrenceInterval() != null ? task.getRecurrenceInterval() : 1)

@@ -6,6 +6,9 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   createdTask?: any;
+  createdTasks?: any[];
+  updatedTasks?: any[];
+  deletedTaskIds?: number[];
   imageUrl?: string;
   timestamp: Date;
 }
@@ -13,6 +16,9 @@ export interface ChatMessage {
 export interface ChatResponse {
   message: string;
   createdTask?: any;
+  createdTasks?: any[];
+  updatedTasks?: any[];
+  deletedTaskIds?: number[];
 }
 
 @Injectable({ providedIn: 'root' })

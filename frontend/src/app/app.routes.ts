@@ -59,6 +59,20 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./components/dashboard/dashboard.component').then(
+            (m) => m.DashboardComponent
+          ),
+      },
+      {
+        path: 'gantt',
+        loadComponent: () =>
+          import('./components/gantt/gantt.component').then(
+            (m) => m.GanttComponent
+          ),
+      },
+      {
         path: 'activity',
         loadComponent: () =>
           import('./components/activity/activity.component').then(

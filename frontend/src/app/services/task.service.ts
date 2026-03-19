@@ -78,4 +78,16 @@ export class TaskService {
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
+
+  bulkComplete(ids: number[]): Observable<Task[]> {
+    return this.http.post<Task[]>(`${this.baseUrl}/bulk/complete`, { taskIds: ids });
+  }
+
+  bulkDelete(ids: number[]): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/bulk/delete`, { taskIds: ids });
+  }
+
+  bulkMove(ids: number[], moduleId: number | null, sectionId: number | null): Observable<Task[]> {
+    return this.http.post<Task[]>(`${this.baseUrl}/bulk/move`, { taskIds: ids, moduleId, sectionId });
+  }
 }

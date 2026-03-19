@@ -154,3 +154,53 @@ export function tomorrowStr(): string {
   d.setDate(d.getDate() + 1);
   return d.toISOString().split('T')[0];
 }
+
+/** Create a label via API */
+export async function createLabelAPI(page: Page, name: string, color = '#E74C3C') {
+  const res = await page.request.post(`${API_BASE}/labels`, {
+    data: { name, color },
+    headers: { Authorization: `Bearer ${authToken}` },
+  });
+  expect(res.ok()).toBeTruthy();
+  return res.json();
+}
+
+/** Create a subtask via API */
+export async function createSubtaskAPI(page: Page, taskId: number, title: string) {
+  const res = await page.request.post(`${API_BASE}/tasks/${taskId}/subtasks`, {
+    data: { title, completed: false },
+    headers: { Authorization: `Bearer ${authToken}` },
+  });
+  expect(res.ok()).toBeTruthy();
+  return res.json();
+}
+
+/** Create a template via API */
+export async function createTemplateAPI(page: Page, data: { name: string; title: string; description?: string; priority?: number }) {
+  const res = await page.request.post(`${API_BASE}/templates`, {
+    data: { name: data.name, title: data.title, description: data.description || '', priority: data.priority || 4, recurrenceType: 'NONE', recurrenceInterval: 1 },
+    headers: { Authorization: `Bearer ${authToken}` },
+  });
+  expect(res.ok()).toBeTruthy();
+  return res.json();
+}
+
+/** Delete all labels via API */
+export async function clearLabels(page: Page) {
+  const res = await page.request.get(`${API_BASE}/labels`, {
+    headers: { Authorization: `Bearer ${authToken}` },
+  });
+  if (res.ok()) {
+    const labels = await res.json();
+    for (const label of labels) {
+      await page.request.delete(`${API_BASE}/labels/${label.id}`, {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+    }
+  }
+}
+
+/** Get auth token for direct API calls */
+export function getAuthToken(): string {
+  return authToken;
+}

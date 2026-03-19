@@ -25,6 +25,11 @@
       opacity: 0.4;
     }
   }
+
+  &.selected-item {
+    background: var(--accent-light);
+    border-color: var(--accent);
+  }
 }
 
 .checkbox {
@@ -149,6 +154,52 @@
   white-space: nowrap;
 }
 
+.subtask-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.task-label {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.select-checkbox {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin-top: 3px;
+}
+
+.attachment-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
 .task-actions {
   display: flex;
   gap: 2px;
@@ -182,5 +233,81 @@
 
   &.delete-btn:hover {
     color: var(--priority-1);
+  }
+}
+
+.reminder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 8px 44px;
+  background: var(--bg-hover);
+  border-radius: 0 0 8px 8px;
+  margin-top: -1px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.reminder-email-input {
+  flex: 1;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+
+  &::placeholder {
+    color: var(--text-tertiary);
+  }
+
+  &:focus {
+    border-color: var(--accent);
+  }
+}
+
+.reminder-send-btn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.reminder-cancel-btn {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-tertiary);
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover {
+    color: var(--text-primary);
   }
 }

@@ -39,6 +39,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: todopass
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      JWT_SECRET: ${JWT_SECRET:-dome-todo-app-default-docker-secret-key-2026}
     networks:
       - todo-network
 

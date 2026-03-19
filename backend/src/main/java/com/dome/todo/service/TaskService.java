@@ -317,6 +317,58 @@ public class TaskService {
                 .toList();
     }
 
+    public List<TaskResponse> bulkComplete(List<Long> ids) {
+        List<Task> tasks = taskRepository.findAllById(ids);
+        List<TaskResponse> results = new ArrayList<>();
+        for (Task task : tasks) {
+            boolean wasCompleted = task.getCompleted();
+            task.setCompleted(!wasCompleted);
+            Task saved = taskRepository.save(task);
+            activityLogService.log(wasCompleted ? "UNCOMPLETED" : "COMPLETED", "TASK", saved.getId(), saved.getTitle(), "Bulk action");
+
+            if (!wasCompleted && task.getRecurrenceType() != null && task.getRecurrenceType() != RecurrenceType.NONE) {
+                createNextRecurrence(task);
+            }
+
+            results.add(TaskResponse.fromEntity(saved));
+        }
+        return results;
+    }
+
+    public void bulkDelete(List<Long> ids) {
+        List<Task> tasks = taskRepository.findAllById(ids);
+        for (Task task : tasks) {
+            activityLogService.log("DELETED", "TASK", task.getId(), task.getTitle(), "Bulk action");
+        }
+        taskRepository.deleteAll(tasks);
+    }
+
+    public List<TaskResponse> bulkMove(List<Long> ids, Long moduleId, Long sectionId) {
+        List<Task> tasks = taskRepository.findAllById(ids);
+
+        Module module = null;
+        if (moduleId != null) {
+            module = moduleRepository.findById(moduleId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Module", moduleId));
+        }
+
+        Section section = null;
+        if (sectionId != null) {
+            section = sectionRepository.findById(sectionId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Section", sectionId));
+        }
+
+        List<TaskResponse> results = new ArrayList<>();
+        for (Task task : tasks) {
+            task.setModule(module);
+            task.setSection(section);
+            Task saved = taskRepository.save(task);
+            activityLogService.log("MOVED", "TASK", saved.getId(), saved.getTitle(), "Bulk action");
+            results.add(TaskResponse.fromEntity(saved));
+        }
+        return results;
+    }
+
     private void createNextRecurrence(Task completedTask) {
         LocalDateTime baseDate = completedTask.getDueDate() != null
                 ? completedTask.getDueDate()

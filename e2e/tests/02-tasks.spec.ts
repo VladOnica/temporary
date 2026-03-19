@@ -75,9 +75,9 @@ test.describe('Task Management', () => {
     await page.reload();
     await page.waitForLoadState('networkidle');
 
-    // Click edit button
+    // Click edit button (2nd action-btn; 1st is email reminder)
     const taskItem = page.locator('.task-item', { hasText: 'Task To Edit' });
-    await taskItem.locator('.action-btn').first().click();
+    await taskItem.locator('.action-btn').nth(1).click();
 
     // Edit modal should appear
     await expect(page.locator('.modal-overlay')).toBeVisible();

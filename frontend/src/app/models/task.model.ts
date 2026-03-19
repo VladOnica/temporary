@@ -1,5 +1,27 @@
 import { Label } from './label.model';
 
+export interface Subtask {
+  id: number;
+  title: string;
+  completed: boolean;
+  position: number;
+  createdAt: string;
+}
+
+export interface CreateSubtaskRequest {
+  title: string;
+  completed?: boolean;
+}
+
+export interface Attachment {
+  id: number;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  taskId: number;
+  createdAt: string;
+}
+
 export interface Task {
   id: number;
   title: string;
@@ -13,6 +35,8 @@ export interface Task {
   sectionId: number | null;
   sectionName: string | null;
   labels: Label[];
+  subtasks: Subtask[];
+  attachments: Attachment[];
   recurrenceType: string;
   recurrenceInterval: number;
   createdAt: string;

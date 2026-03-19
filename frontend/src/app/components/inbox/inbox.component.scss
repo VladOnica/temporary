@@ -237,6 +237,70 @@
   }
 }
 
+// Bulk actions bar
+.bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  animation: slideDown 0.15s ease;
+}
+
+.bulk-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-right: 8px;
+}
+
+.bulk-btn {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover:not(:disabled) {
+    color: var(--text-primary);
+    border-color: var(--text-tertiary);
+    background: var(--bg-hover);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  &.complete-btn {
+    color: #16a34a;
+    border-color: #16a34a44;
+
+    &:hover:not(:disabled) {
+      background: rgba(22, 163, 74, 0.08);
+      border-color: #16a34a;
+    }
+  }
+
+  &.delete-btn {
+    color: #dc2626;
+    border-color: #dc262644;
+
+    &:hover:not(:disabled) {
+      background: rgba(220, 38, 38, 0.08);
+      border-color: #dc2626;
+    }
+  }
+}
+
 .page-content {
   margin-top: 8px;
 }

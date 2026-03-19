@@ -14,12 +14,15 @@ import { TaskItemComponent } from '../task-item/task-item.component';
 export class TaskListComponent {
   tasks = input.required<Task[]>();
   sections = input.required<Section[]>();
+  selectionMode = input(false);
+  selectedIds = input<Set<number>>(new Set());
 
   taskUpdated = output<Task>();
   taskDeleted = output<number>();
   taskEditRequested = output<Task>();
   addTaskToSection = output<number | null>();
   addSection = output<void>();
+  taskSelected = output<number>();
 
   collapsedSections = signal<Set<number>>(new Set());
 
@@ -69,5 +72,9 @@ export class TaskListComponent {
 
   onAddSection(): void {
     this.addSection.emit();
+  }
+
+  onTaskSelected(taskId: number): void {
+    this.taskSelected.emit(taskId);
   }
 }

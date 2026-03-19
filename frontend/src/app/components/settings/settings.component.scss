@@ -229,6 +229,64 @@
   }
 }
 
+// Section icon
+.section-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
+  margin-top: -2px;
+}
+
+// Email section
+.email-config {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.email-input {
+  padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease;
+  min-width: 220px;
+
+  &::placeholder {
+    color: var(--text-tertiary);
+  }
+
+  &:focus {
+    border-color: var(--accent);
+  }
+}
+
+.email-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+  border: 1px solid var(--border-light);
+
+  svg {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    color: var(--text-tertiary);
+  }
+}
+
 // Data section
 .data-actions {
   display: flex;

@@ -4,6 +4,7 @@ import com.dome.todo.entity.Task;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -48,4 +49,14 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
 
     @Query("SELECT t FROM Task t WHERE LOWER(t.title) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(t.description) LIKE LOWER(CONCAT('%', :query, '%')) ORDER BY t.dueDate ASC")
     List<Task> searchTasks(String query);
+
+    long countByCompleted(boolean completed);
+
+    long countByCompletedFalseAndDueDateBefore(LocalDateTime date);
+
+    @Query(value = "SELECT CAST(t.created_at AS DATE), COUNT(t.id) FROM tasks t WHERE t.created_at >= :since GROUP BY CAST(t.created_at AS DATE)", nativeQuery = true)
+    List<Object[]> countCreatedByDay(@Param("since") LocalDateTime since);
+
+    @Query(value = "SELECT CAST(t.updated_at AS DATE), COUNT(t.id) FROM tasks t WHERE t.completed = true AND t.updated_at >= :since GROUP BY CAST(t.updated_at AS DATE)", nativeQuery = true)
+    List<Object[]> countCompletedByDay(@Param("since") LocalDateTime since);
 }

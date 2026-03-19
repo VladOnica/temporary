@@ -38,7 +38,7 @@
               <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path>
             </svg>
           </div>
-          <p class="welcome-title">Hi! I'm your task assistant.</p>
+          <p class="welcome-title">Hi! I'm your AI task assistant.</p>
           <p class="welcome-hint">Try saying:</p>
           <div class="welcome-examples">
             <button class="example-btn" (click)="inputText = 'meeting tomorrow at 6'; sendMessage()">
@@ -47,8 +47,11 @@
             <button class="example-btn" (click)="inputText = 'urgent: fix bug by friday'; sendMessage()">
               "urgent: fix bug by friday"
             </button>
-            <button class="example-btn" (click)="inputText = 'what do I have this week?'; sendMessage()">
-              "what do I have this week?"
+            <button class="example-btn" (click)="inputText = 'give me a daily summary'; sendMessage()">
+              "give me a daily summary"
+            </button>
+            <button class="example-btn" (click)="inputText = 'suggest priorities for my tasks'; sendMessage()">
+              "suggest priorities for my tasks"
             </button>
           </div>
         </div>
@@ -73,7 +76,37 @@
             <div class="msg-bubble">
               {{ msg.content }}
             </div>
-            @if (msg.createdTask) {
+            <!-- Created Tasks -->
+            @if (msg.createdTasks?.length) {
+              @for (task of msg.createdTasks; track task.id) {
+                <div class="task-card-created">
+                  <div class="task-card-header">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 11 12 14 22 4"></polyline>
+                      <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
+                    </svg>
+                    Task Created
+                  </div>
+                  <div class="task-card-title">{{ task.title }}</div>
+                  @if (task.priority && task.priority < 4) {
+                    <span class="task-card-priority" [class]="getPriorityClass(task.priority)">
+                      {{ getPriorityLabel(task.priority) }}
+                    </span>
+                  }
+                  @if (task.dueDate) {
+                    <div class="task-card-date">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                      </svg>
+                      {{ formatTaskDate(task.dueDate) }}
+                    </div>
+                  }
+                </div>
+              }
+            } @else if (msg.createdTask) {
               <div class="task-card-created">
                 <div class="task-card-header">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -94,6 +127,46 @@
                     {{ formatTaskDate(msg.createdTask.dueDate) }}
                   </div>
                 }
+              </div>
+            }
+
+            <!-- Updated Tasks -->
+            @if (msg.updatedTasks?.length) {
+              @for (task of msg.updatedTasks; track task.id) {
+                <div class="task-card-updated">
+                  <div class="task-card-header updated">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    {{ task.completed ? 'Task Completed' : 'Task Updated' }}
+                  </div>
+                  <div class="task-card-title">{{ task.title }}</div>
+                  @if (task.dueDate) {
+                    <div class="task-card-date">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                      </svg>
+                      {{ formatTaskDate(task.dueDate) }}
+                    </div>
+                  }
+                </div>
+              }
+            }
+
+            <!-- Deleted Tasks -->
+            @if (msg.deletedTaskIds?.length) {
+              <div class="task-card-deleted">
+                <div class="task-card-header deleted">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+                  </svg>
+                  {{ msg.deletedTaskIds!.length === 1 ? 'Task Deleted' : msg.deletedTaskIds!.length + ' Tasks Deleted' }}
+                </div>
               </div>
             }
             <span class="msg-time">{{ formatTime(msg.timestamp) }}</span>

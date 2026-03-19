@@ -11,6 +11,16 @@
       <div class="header-actions">
         <button
           class="filter-toggle-btn"
+          [class.active]="selectionMode()"
+          (click)="toggleSelectionMode()"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+          </svg>
+          Select
+        </button>
+        <button
+          class="filter-toggle-btn"
           [class.active]="showFilters() || filtersActive"
           (click)="toggleFilters()"
         >
@@ -132,16 +142,30 @@
     }
   </div>
 
+  @if (selectionMode()) {
+    <div class="bulk-bar">
+      <span class="bulk-count">{{ selectedTaskIds().size }} selected</span>
+      <button class="bulk-btn" (click)="selectAll()">Select all</button>
+      <button class="bulk-btn" (click)="deselectAll()">Deselect</button>
+      <button class="bulk-btn complete-btn" (click)="bulkComplete()" [disabled]="selectedTaskIds().size === 0">Complete</button>
+      <button class="bulk-btn delete-btn" (click)="bulkDelete()" [disabled]="selectedTaskIds().size === 0">Delete</button>
+      <button class="bulk-btn" (click)="toggleSelectionMode()">Cancel</button>
+    </div>
+  }
+
   <div class="page-content">
     @if (currentView() === 'list') {
       <app-task-list
         [tasks]="tasks()"
         [sections]="sections()"
+        [selectionMode]="selectionMode()"
+        [selectedIds]="selectedTaskIds()"
         (taskUpdated)="onTaskUpdated()"
         (taskDeleted)="onTaskDeleted()"
         (taskEditRequested)="onEditTask($event)"
         (addTaskToSection)="onAddTask($event)"
         (addSection)="onAddSection()"
+        (taskSelected)="toggleTaskSelection($event)"
       />
     } @else {
       <app-task-board

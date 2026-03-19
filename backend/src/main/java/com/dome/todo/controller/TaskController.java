@@ -1,5 +1,6 @@
 package com.dome.todo.controller;
 
+import com.dome.todo.dto.BulkRequest;
 import com.dome.todo.dto.ReorderRequest;
 import com.dome.todo.dto.TaskRequest;
 import com.dome.todo.dto.TaskResponse;
@@ -113,5 +114,24 @@ public class TaskController {
     @Operation(summary = "Search tasks by title or description")
     public ResponseEntity<List<TaskResponse>> searchTasks(@RequestParam String q) {
         return ResponseEntity.ok(taskService.searchTasks(q));
+    }
+
+    @PostMapping("/bulk/complete")
+    @Operation(summary = "Toggle completion for multiple tasks")
+    public ResponseEntity<List<TaskResponse>> bulkComplete(@Valid @RequestBody BulkRequest request) {
+        return ResponseEntity.ok(taskService.bulkComplete(request.getTaskIds()));
+    }
+
+    @PostMapping("/bulk/delete")
+    @Operation(summary = "Delete multiple tasks")
+    public ResponseEntity<Void> bulkDelete(@Valid @RequestBody BulkRequest request) {
+        taskService.bulkDelete(request.getTaskIds());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/bulk/move")
+    @Operation(summary = "Move multiple tasks to a module/section")
+    public ResponseEntity<List<TaskResponse>> bulkMove(@Valid @RequestBody BulkRequest request) {
+        return ResponseEntity.ok(taskService.bulkMove(request.getTaskIds(), request.getModuleId(), request.getSectionId()));
     }
 }

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { TaskService, FilterParams } from '../../services/task.service';
 import { SectionService } from '../../services/section.service';
 import { UserSettingsService } from '../../services/user-settings.service';
+import { ToastService } from '../../services/toast.service';
 import { Task } from '../../models/task.model';
 import { Section } from '../../models/section.model';
 import { DefaultView } from '../../models/user-settings.model';
@@ -30,6 +31,7 @@ export class InboxComponent implements OnInit {
   private readonly taskService = inject(TaskService);
   private readonly sectionService = inject(SectionService);
   private readonly settingsService = inject(UserSettingsService);
+  private readonly toastService = inject(ToastService);
 
   tasks = signal<Task[]>([]);
   sections = signal<Section[]>([]);
@@ -39,6 +41,10 @@ export class InboxComponent implements OnInit {
   showSectionForm = signal(false);
   editingTask = signal<Task | null>(null);
   defaultSectionId = signal<number | null>(null);
+
+  // Bulk selection
+  selectionMode = signal(false);
+  selectedTaskIds = signal<Set<number>>(new Set());
 
   // Filter & sort signals
   showFilters = signal(false);
@@ -168,5 +174,73 @@ export class InboxComponent implements OnInit {
   onSectionSaved(): void {
     this.showSectionForm.set(false);
     this.loadData();
+  }
+
+  toggleSelectionMode(): void {
+    this.selectionMode.update(v => !v);
+    if (!this.selectionMode()) {
+      this.selectedTaskIds.set(new Set());
+    }
+  }
+
+  toggleTaskSelection(id: number): void {
+    this.selectedTaskIds.update(set => {
+      const newSet = new Set(set);
+      if (newSet.has(id)) {
+        newSet.delete(id);
+      } else {
+        newSet.add(id);
+      }
+      return newSet;
+    });
+  }
+
+  selectAll(): void {
+    const allIds = new Set(this.tasks().map(t => t.id));
+    this.selectedTaskIds.set(allIds);
+  }
+
+  deselectAll(): void {
+    this.selectedTaskIds.set(new Set());
+  }
+
+  bulkComplete(): void {
+    const ids = Array.from(this.selectedTaskIds());
+    if (ids.length === 0) return;
+    this.taskService.bulkComplete(ids).subscribe({
+      next: () => {
+        this.toastService.show(`${ids.length} task(s) toggled`);
+        this.selectedTaskIds.set(new Set());
+        this.loadData();
+      },
+    });
+  }
+
+  bulkDelete(): void {
+    const ids = Array.from(this.selectedTaskIds());
+    if (ids.length === 0) return;
+    const deletedTasks = this.tasks().filter(t => ids.includes(t.id));
+    this.taskService.bulkDelete(ids).subscribe({
+      next: () => {
+        this.selectedTaskIds.set(new Set());
+        this.loadData();
+        this.toastService.show(`${ids.length} task(s) deleted`, () => {
+          // Undo: recreate deleted tasks
+          for (const task of deletedTasks) {
+            this.taskService.create({
+              title: task.title,
+              description: task.description,
+              priority: task.priority,
+              dueDate: task.dueDate,
+              moduleId: task.moduleId,
+              sectionId: task.sectionId,
+              labelIds: task.labels?.map(l => l.id) ?? [],
+              recurrenceType: task.recurrenceType,
+              recurrenceInterval: task.recurrenceInterval,
+            }).subscribe({ next: () => this.loadData() });
+          }
+        });
+      },
+    });
   }
 }

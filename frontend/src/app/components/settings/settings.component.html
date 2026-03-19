@@ -114,6 +114,60 @@
       </div>
     </div>
 
+    <!-- Email -->
+    <div class="settings-section">
+      <h2 class="settings-section-title">
+        <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+          <polyline points="22,6 12,13 2,6"></polyline>
+        </svg>
+        Email
+      </h2>
+      <div class="setting-item">
+        <div class="setting-info">
+          <h3>Email Notifications</h3>
+          <p>Receive task reminders and daily summaries via email</p>
+        </div>
+        <div class="email-config">
+          <input
+            type="email"
+            class="form-input email-input"
+            [(ngModel)]="notificationEmail"
+            name="notifEmail"
+            placeholder="your&#64;email.com"
+          />
+          <button
+            class="data-btn"
+            (click)="sendDailySummary()"
+            [disabled]="!notificationEmail.trim() || sendingEmail()"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+            @if (sendingEmail()) {
+              Sending...
+            } @else {
+              Send Daily Summary
+            }
+          </button>
+        </div>
+      </div>
+      @if (!emailConfigured()) {
+        <div class="email-notice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          Email service not configured. Set MAIL_HOST, MAIL_USERNAME, and MAIL_PASSWORD environment variables on the server.
+        </div>
+      }
+      @if (emailStatus()) {
+        <div class="import-message success">{{ emailStatus() }}</div>
+      }
+    </div>
+
     <!-- Data -->
     <div class="settings-section">
       <h2 class="settings-section-title">{{ 'data.title' | t }}</h2>
