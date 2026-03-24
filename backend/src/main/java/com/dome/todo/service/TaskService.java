@@ -37,6 +37,7 @@ public class TaskService {
     private final SectionRepository sectionRepository;
     private final LabelRepository labelRepository;
     private final ActivityLogService activityLogService;
+    private final TaskHistoryService taskHistoryService;
 
     @Transactional(readOnly = true)
     public List<TaskResponse> getAllTasks() {
@@ -128,11 +129,22 @@ public class TaskService {
 
         Task saved = taskRepository.save(task);
         activityLogService.log("CREATED", "TASK", saved.getId(), saved.getTitle(), null);
+        taskHistoryService.recordCreation(saved, "system");
         return TaskResponse.fromEntity(saved);
     }
 
     public TaskResponse updateTask(Long id, TaskRequest request) {
         Task task = findTaskOrThrow(id);
+
+        // Snapshot old values for history tracking
+        String oldTitle = task.getTitle();
+        String oldDescription = task.getDescription();
+        Boolean oldCompleted = task.getCompleted();
+        Integer oldPriority = task.getPriority();
+        var oldDueDate = task.getDueDate();
+        var oldRecurrenceType = task.getRecurrenceType();
+        var oldModule = task.getModule();
+        var oldSection = task.getSection();
 
         task.setTitle(request.getTitle());
         task.setDescription(request.getDescription());
@@ -179,12 +191,23 @@ public class TaskService {
 
         Task saved = taskRepository.save(task);
         activityLogService.log("UPDATED", "TASK", saved.getId(), saved.getTitle(), null);
+
+        // Record field-level changes for audit history
+        Task oldSnapshot = Task.builder()
+                .title(oldTitle).description(oldDescription).completed(oldCompleted)
+                .priority(oldPriority).dueDate(oldDueDate).recurrenceType(oldRecurrenceType)
+                .build();
+        oldSnapshot.setModule(oldModule);
+        oldSnapshot.setSection(oldSection);
+        taskHistoryService.recordChanges(oldSnapshot, saved, "system");
+
         return TaskResponse.fromEntity(saved);
     }
 
     public void deleteTask(Long id) {
         Task task = findTaskOrThrow(id);
         activityLogService.log("DELETED", "TASK", task.getId(), task.getTitle(), null);
+        taskHistoryService.recordDeletion(task, "system");
         taskRepository.delete(task);
     }
 
