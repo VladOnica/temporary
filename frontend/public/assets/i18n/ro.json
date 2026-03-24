@@ -4,7 +4,7 @@
   },
   "nav": {
     "dome_ai": "Dome AI",
-    "inbox": "Inbox",
+    "inbox": "Colector",
     "today": "Astăzi",
     "calendar": "Calendar",
     "modules": "Module",
@@ -14,7 +14,7 @@
     "activity": "Activitate"
   },
   "inbox": {
-    "title": "Inbox",
+    "title": "Colector",
     "add_task": "Adaugă sarcină",
     "add_section": "Adaugă secțiune"
   },
@@ -185,7 +185,7 @@
     "login_error": "Email sau parolă incorectă"
   },
   "dashboard": {
-    "title": "Dashboard",
+    "title": "Panou de Control",
     "loading": "Se încarcă analizele...",
     "total_tasks": "Total Sarcini",
     "completed": "Finalizate",

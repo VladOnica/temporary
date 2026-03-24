@@ -14,12 +14,13 @@ import { LabelService } from '../../../services/label.service';
 import { TemplateService } from '../../../services/template.service';
 import { AttachmentService } from '../../../services/attachment.service';
 import { ToastService } from '../../../services/toast.service';
+import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-task-form',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './task-form.component.html',
   styleUrl: './task-form.component.scss',
 })

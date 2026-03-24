@@ -120,8 +120,8 @@ export class GanttComponent implements OnInit {
 
     // Sort tasks: by moduleName, then by priority, then by dueDate
     const sorted = [...this.tasks()].sort((a, b) => {
-      const ma = a.moduleName || 'Inbox';
-      const mb = b.moduleName || 'Inbox';
+      const ma = a.moduleName || 'Colector';
+      const mb = b.moduleName || 'Colector';
       if (ma !== mb) return ma.localeCompare(mb);
       if (a.priority !== b.priority) return a.priority - b.priority;
       if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);

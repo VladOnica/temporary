@@ -67,7 +67,7 @@
             name="moduleId"
             (ngModelChange)="onModuleChange()"
           >
-            <option [ngValue]="null">Inbox</option>
+            <option [ngValue]="null">{{ 'nav.inbox' | t }}</option>
             @for (module of modules(); track module.id) {
               <option [ngValue]="module.id">{{ module.name }}</option>
             }

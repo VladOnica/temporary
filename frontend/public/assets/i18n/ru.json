@@ -184,6 +184,28 @@
     "logout": "Выйти",
     "login_error": "Неверный email или пароль"
   },
+  "dashboard": {
+    "title": "Панель управления",
+    "loading": "Загрузка аналитики...",
+    "total_tasks": "Всего задач",
+    "completed": "Завершённые",
+    "active": "Активные",
+    "overdue": "Просроченные",
+    "due_today": "Срок сегодня",
+    "next_7_days": "Следующие 7 дней",
+    "completion_rate": "Процент выполнения",
+    "streaks": "Серии",
+    "current_streak": "Текущая серия (дни)",
+    "best_streak": "Лучшая серия (дни)",
+    "priority_breakdown": "Распределение по приоритетам",
+    "last_30_days": "Активность за 30 дней",
+    "tasks_by_module": "Задачи по модулям",
+    "legend_completed": "Завершённые",
+    "legend_created": "Созданные"
+  },
+  "gantt": {
+    "title": "Gantt"
+  },
   "common": {
     "send": "Отправить",
     "close": "Закрыть",
