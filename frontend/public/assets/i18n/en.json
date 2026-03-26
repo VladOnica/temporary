@@ -89,6 +89,9 @@
   "module": {
     "new": "New Module",
     "edit": "Edit Module",
+    "delete": "Delete Module",
+    "delete_confirm_title": "Delete module?",
+    "delete_confirm_msg": "All tasks and sections in this module will be permanently deleted. This action cannot be undone.",
     "name_placeholder": "Module name",
     "color": "Color",
     "add": "Add Module",

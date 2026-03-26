@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, output } from '@angular/core';
+import { Component, inject, OnInit, signal, output, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ModuleService } from '../../../services/module.service';
@@ -22,6 +22,13 @@ export class SidebarComponent implements OnInit {
   showSearch = signal(false);
 
   addModuleClicked = output<void>();
+
+  constructor() {
+    effect(() => {
+      this.moduleService.changeSignal();
+      this.loadModules();
+    });
+  }
 
   ngOnInit(): void {
     this.loadModules();

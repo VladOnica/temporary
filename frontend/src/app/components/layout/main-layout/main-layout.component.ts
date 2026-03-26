@@ -1,10 +1,11 @@
-import { Component, signal, ViewChild } from '@angular/core';
+import { Component, inject, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 import { ModuleFormComponent } from '../../module/module-form/module-form.component';
 import { ChatSidebarComponent } from '../../chat/chat-sidebar.component';
 import { ToastComponent } from '../../toast/toast.component';
+import { ModuleService } from '../../../services/module.service';
 
 @Component({
   selector: 'app-main-layout',
@@ -15,6 +16,7 @@ import { ToastComponent } from '../../toast/toast.component';
 })
 export class MainLayoutComponent {
   @ViewChild(SidebarComponent) sidebar!: SidebarComponent;
+  private readonly moduleService = inject(ModuleService);
 
   showModuleForm = signal(false);
   showInstallBanner = signal(false);
@@ -51,6 +53,6 @@ export class MainLayoutComponent {
 
   onModuleCreated(): void {
     this.showModuleForm.set(false);
-    this.sidebar.loadModules();
+    this.moduleService.notifyChange();
   }
 }

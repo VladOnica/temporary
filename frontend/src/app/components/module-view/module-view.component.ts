@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { TaskService } from '../../services/task.service';
 import { SectionService } from '../../services/section.service';
@@ -14,6 +14,9 @@ import { TaskListComponent } from '../task/task-list/task-list.component';
 import { TaskBoardComponent } from '../task/task-board/task-board.component';
 import { TaskFormComponent } from '../task/task-form/task-form.component';
 import { SectionFormComponent } from '../section/section-form/section-form.component';
+import { ModuleFormComponent } from '../module/module-form/module-form.component';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+
 
 @Component({
   selector: 'app-module-view',
@@ -24,12 +27,15 @@ import { SectionFormComponent } from '../section/section-form/section-form.compo
     TaskBoardComponent,
     TaskFormComponent,
     SectionFormComponent,
+    ModuleFormComponent,
+    TranslatePipe,
   ],
   templateUrl: './module-view.component.html',
   styleUrl: './module-view.component.scss',
 })
 export class ModuleViewComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly taskService = inject(TaskService);
   private readonly sectionService = inject(SectionService);
   private readonly moduleService = inject(ModuleService);
@@ -45,6 +51,8 @@ export class ModuleViewComponent implements OnInit, OnDestroy {
 
   showTaskForm = signal(false);
   showSectionForm = signal(false);
+  showModuleEditForm = signal(false);
+  showDeleteConfirm = signal(false);
   editingTask = signal<Task | null>(null);
   defaultSectionId = signal<number | null>(null);
 
@@ -121,5 +129,37 @@ export class ModuleViewComponent implements OnInit, OnDestroy {
   onSectionSaved(): void {
     this.showSectionForm.set(false);
     this.loadData();
+  }
+
+  onEditModule(): void {
+    this.showModuleEditForm.set(true);
+  }
+
+  onModuleSaved(updated: Module): void {
+    this.showModuleEditForm.set(false);
+    this.module.set(updated);
+    this.refreshSidebar();
+  }
+
+  onDeleteModule(): void {
+    this.showDeleteConfirm.set(true);
+  }
+
+  confirmDelete(): void {
+    this.moduleService.delete(this.moduleId()).subscribe({
+      next: () => {
+        this.showDeleteConfirm.set(false);
+        this.refreshSidebar();
+        this.router.navigate(['/inbox']);
+      },
+    });
+  }
+
+  cancelDelete(): void {
+    this.showDeleteConfirm.set(false);
+  }
+
+  private refreshSidebar(): void {
+    this.moduleService.notifyChange();
   }
 }

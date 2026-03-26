@@ -89,6 +89,9 @@
   "module": {
     "new": "Modul Nou",
     "edit": "Editează Modulul",
+    "delete": "Șterge Modulul",
+    "delete_confirm_title": "Șterge modulul?",
+    "delete_confirm_msg": "Toate sarcinile și secțiunile din acest modul vor fi șterse definitiv. Această acțiune nu poate fi anulată.",
     "name_placeholder": "Numele modulului",
     "color": "Culoare",
     "add": "Adaugă Modul",
