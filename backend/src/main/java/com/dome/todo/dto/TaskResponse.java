@@ -43,7 +43,7 @@ public class TaskResponse {
                 .dueDate(task.getDueDate())
                 .position(task.getPosition())
                 .moduleId(task.getModule() != null ? task.getModule().getId() : null)
-                .moduleName(task.getModule() != null ? task.getModule().getName() : "Inbox")
+                .moduleName(task.getModule() != null ? task.getModule().getName() : "Colector")
                 .sectionId(task.getSection() != null ? task.getSection().getId() : null)
                 .sectionName(task.getSection() != null ? task.getSection().getName() : null)
                 .labels(task.getLabels() != null
