@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 export type Language = 'ro' | 'en' | 'ru';
 
@@ -52,7 +52,9 @@ export class TranslateService {
   }
 
   private loadTranslations(lang: Language): void {
-    this.http.get<Record<string, any>>(`/assets/i18n/${lang}.json`).subscribe({
+    this.http.get<Record<string, any>>(`/assets/i18n/${lang}.json`, {
+      headers: new HttpHeaders({ 'Cache-Control': 'no-cache' }),
+    }).subscribe({
       next: (data) => {
         this.translations = data;
         this.version.update((v) => v + 1);
